@@ -2,14 +2,14 @@
 Results for the section ...
 """
 
-import OT_class as OT
+from synthetic_faces import SynthFaces
 import numpy as np
 
 ### Loading of the Synthetique Faces Dataset
 benchmark_path = 'face_example/benchmark.mat'
 groundtruth_path = 'face_example/ground_truth.mat'
 
-synth_faces = OT.SynthFaces(benchmark_path, groundtruth_path)
+synth_faces = SynthFaces(benchmark_path, groundtruth_path)
 synth_faces.load_data()
 
 

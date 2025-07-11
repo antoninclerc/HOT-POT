@@ -2,14 +2,16 @@
 Supplementary material
 """
 
-import OT_class as OT
+from synthetic_faces import SynthFaces
+from geometric_shapes import GeomShapes
+from utils import Points_Tools
 import numpy as np
 
 ### Loading of the Synthetique Faces Dataset
 benchmark_path = 'face_example/benchmark.mat'
 groundtruth_path = 'face_example/ground_truth.mat'
 
-synth_faces = OT.SynthFaces(benchmark_path, groundtruth_path)
+synth_faces = SynthFaces(benchmark_path, groundtruth_path)
 synth_faces.load_data()
 
 ### Section ...
@@ -49,7 +51,7 @@ theta_x = np.pi / 8
 theta_y = np.pi / 8
 theta_z = 0
 R_1 = np.eye(3)
-R_2 = OT.Points_Tools.rotation_matrix(theta_x, theta_y, theta_z)
+R_2 = Points_Tools.rotation_matrix(theta_x, theta_y, theta_z)
 
 print("\nComputation for the Epipolar Distance")
 print("Computation for the spheres - see Tab.")
@@ -62,7 +64,7 @@ ns_right = [5, 10, 20, 50]
 
 for n_left in ns_left:
     for n_right in ns_right:
-        Shapes = OT.GeomShapes(
+        Shapes = GeomShapes(
             K_1, K_2, R_1, R_2, t_1, t_2, shape, n_shapes,
             n_left=n_left, n_right=n_right, radius=1.0,
             box_size=20, max_trials=1000, length_range=(1, 10.0),
@@ -92,7 +94,7 @@ ns_right = [5, 10, 20, 50]
 
 for n_left in ns_left:
     for n_right in ns_right:
-        Shapes = OT.GeomShapes(K_1, K_2, R_1, R_2, t_1, t_2, shape, n_shapes,
+        Shapes = GeomShapes(K_1, K_2, R_1, R_2, t_1, t_2, shape, n_shapes,
             n_left=n_left, n_right=n_right, radius=1.0,
             box_size=20, max_trials=1000, length_range=(1., 10.),
             center_box=((-10, 10), (-10, 10), (10, 50))
@@ -122,7 +124,7 @@ ns_right = [5, 10, 20, 50]
 
 for n_left in ns_left:
     for n_right in ns_right:
-        Shapes = OT.GeomShapes(
+        Shapes = GeomShapes(
             K_1, K_2, R_1, R_2, t_1, t_2, shape, n_shapes,
             n_left=n_left, n_right=n_right, radius=1.0,
             box_size=20, max_trials=1000, length_range=(1., 10.),
@@ -153,7 +155,7 @@ ns_right = [5, 10, 20, 50]
 
 for n_left in ns_left:
     for n_right in ns_right:
-        Shapes = OT.GeomShapes(K_1, K_2, R_1, R_2, t_1, t_2, shape, n_shapes,
+        Shapes = GeomShapes(K_1, K_2, R_1, R_2, t_1, t_2, shape, n_shapes,
             n_left=n_left, n_right=n_right, radius=1.0,
             box_size=20, max_trials=1000, length_range=(1., 10.),
             center_box=((-10, 10), (-10, 10), (10, 50))

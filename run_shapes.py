@@ -2,7 +2,9 @@
 Results for the section ...
 """
 
-import OT_class as OT
+from geometric_shapes import GeomShapes
+from utils import Points_Tools
+
 import numpy as np
 
 K_1 = np.eye(3)
@@ -15,7 +17,7 @@ theta_x = np.pi / 8
 theta_y = np.pi / 8
 theta_z = 0
 R_1 = np.eye(3)
-R_2 = OT.Points_Tools.rotation_matrix(theta_x, theta_y, theta_z)
+R_2 = Points_Tools.rotation_matrix(theta_x, theta_y, theta_z)
 
 print("\nComputation of HOT for geometric shapes")
 print("Computation for the spheres using the Corrected Distance between Lines - see Tab.")
@@ -29,7 +31,7 @@ ns_right = [5, 10, 20, 50]
 for n_left in ns_left:
     for n_right in ns_right:
         print(f"\nMatching with n_left = {n_left}, n_right = {n_right}")
-        Shapes = OT.GeomShapes(
+        Shapes = GeomShapes(
             K_1, K_2, R_1, R_2, t_1, t_2, shape, n_shapes,
             n_left=n_left, n_right=n_right, radius=1.0,
             box_size=20, max_trials=1000,
@@ -58,7 +60,7 @@ ns_right = [5, 10, 20, 50]
 
 for n_left in ns_left:
     for n_right in ns_right:
-        Shapes = OT.GeomShapes(K_1, K_2, R_1, R_2, t_1, t_2, shape, n_shapes,
+        Shapes = GeomShapes(K_1, K_2, R_1, R_2, t_1, t_2, shape, n_shapes,
             n_left=n_left, n_right=n_right, 
             box_size=200, max_trials=1000, length_range=(1., 10.0),
             center_box=((-50, 50), (-50, 50), (10, 50))
