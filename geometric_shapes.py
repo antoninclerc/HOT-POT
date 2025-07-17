@@ -273,7 +273,7 @@ class GeomShapes:
         Returns
         -------
         tuple
-            Two lists of range objects corresponding to point indices per shape.
+            2 lists of range objects corresponding to point indices per shape.
         """
         shapes_l = [range(self.n_left * i, self.n_left * (i + 1)) 
                     for i in range(self.n_shapes)]
@@ -368,8 +368,8 @@ class GeomShapes:
         Plot all 3D shapes from left and right views with different colors.
     
         Inputs:
-        - shapes_l (list of lists of int): Each sublist contains indices of 
-            3D points (in points_l_3d) that form a single shape on the left side.
+        - shapes_l (list of lists of int): Each sublist contains indices of 3D
+            points (in points_l_3d) that form a single shape on the left side.
         - points_l_3d (np.ndarray of shape [n_points, 3]): 3D coordinates 
             of points on the left side.
         - shapes_r (list of lists of int): Same as shapes_l, 

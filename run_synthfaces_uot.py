@@ -20,9 +20,9 @@ print("\nComputation of the One-To-One Matching for the differents costs - see T
 synth_faces.compute_OT('dense', method='Epipolar', plot=False, error=True)
 synth_faces.compute_OT('dense', method='Line', plot=False, error=True)
 synth_faces.compute_OT('dense', method='CorrectedLine', plot=False, error=True)
-synth_faces.compute_OT('sub', method='Epipolar', plot=False, error=True)
-synth_faces.compute_OT('sub', method='Line', plot=False, error=True)
-synth_faces.compute_OT('sub', method='CorrectedLine', plot=False, error=True)
+synth_faces.compute_OT('sub', method='Epipolar', plot=True, error=True)
+synth_faces.compute_OT('sub', method='Line', plot=True, error=True)
+synth_faces.compute_OT('sub', method='CorrectedLine', plot=True, error=True)
 
 synth_faces.naive_matching('dense',method='Epipolar', plot=False, error=True)
 synth_faces.naive_matching('dense', method='Line', plot=False, error=True)

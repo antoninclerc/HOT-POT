@@ -20,6 +20,9 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import LogNorm
 import ot
 from scipy.stats import norm
+import os
+import csv
+
 
 from utils import Points_Tools, EpipolarDistance, LineDistance
 
@@ -354,7 +357,6 @@ class Noisy:
         n_repeat: int,
         points_l: list,
         points_r: list,
-        method: str,
         eta: float,
         p_value_threshold: float,
         alpha_values: list,
@@ -416,15 +418,15 @@ class Noisy:
                 x_n = self.add_noise(self.x, noise, seed=seed)
                 y_n = self.add_noise(self.y, noise, seed=seed1)
 
-                if method == 'Epipolar':
+                if self.method == 'Epipolar':
                     C = EpipolarDistance.cost_matrix(x_n, y_n, self.F)
-                elif method == 'Line':
+                elif self.method == 'Line':
                     C = LineDistance.cost_matrix_lines(
                         x_n, y_n, self.K_1, self.K_2, 
                         self.R_1, self.R_2, 
                         self.t_1, self.t_2
                     )
-                elif method == 'CorrectedLine':
+                elif self.method == 'CorrectedLine':
                     C = LineDistance.cost_matrix_lines_corrected(
                         x_n, y_n, self.K_1, self.K_2, 
                         self.R_1, self.R_2, 
@@ -497,7 +499,8 @@ class Noisy:
             color="blue",
             alpha=0.2,
         )
-        plt.hlines(0.5, np.min(alpha_values), np.max(alpha_values), color='orange')
+        plt.hlines(0.5, np.min(alpha_values), np.max(alpha_values), 
+                   color='orange')
         plt.xscale('log')
         plt.xlabel(r"Noise level $\alpha$")
         plt.ylabel("Error metrics")
@@ -506,6 +509,33 @@ class Noisy:
         plt.grid(True)
         plt.tight_layout()
         plt.show()
+        
+        # Create output folder if it doesn't exist
+        output_dir = "data_noise"
+        os.makedirs(output_dir, exist_ok=True)
+
+        # Generate filename using method and face group names
+        left_name = str(M)
+        right_name = str(N)
+        filename = f"method_{self.method}_{left_name}_{right_name}.csv"
+        filepath = os.path.join(output_dir, filename)
+
+        # Write results to CSV file
+        with open(filepath, mode="w", newline="") as file:
+            writer = csv.writer(file)
+            writer.writerow([
+                "alpha", 
+                "mean_reject_kl", "std_reject_kl",
+                "mean_mean_face_error_kl", "std_mean_face_error_kl",
+                "mean_worst_face_error_kl", "std_worst_face_error_kl",
+            ])
+            for i, alpha in enumerate(alpha_values):
+                writer.writerow([
+                    alpha,
+                    error_reject_kl[i], std_reject_kl[i],
+                    error_mean_face_kl[i], std_mean_face_kl[i],
+                    error_worst_face_kl[i], std_worst_face_kl[i],
+                ])
 
         
     def Noisy_HOT(
@@ -571,16 +601,18 @@ class Noisy:
         print(f"Best regularizations : {lambs}")
         errors = []
         stds = []
-    
+        seed = SEED_NOISE
         for noise in alpha_values:
             errs = []
             for _ in range(n_repeat):
                 x_n = np.zeros_like(self.x)
                 y_n = np.zeros_like(self.y)
                 for i in range(len(x_n)):
-                    x_n[i] = self.add_noise(self.x[i], noise, seed=SEED_NOISE)
+                    seed += 1
+                    x_n[i] = self.add_noise(self.x[i], noise, seed=seed)
                 for i in range(len(y_n)):
-                    y_n[i] = self.add_noise(self.y[i], noise, seed=SEED_NOISE)
+                    seed += 1
+                    y_n[i] = self.add_noise(self.y[i], noise, seed=seed)
     
                 hot = HOT(x_n, y_n, self.K_1, self.K_2, 
                           self.R_1, self.R_2, 
@@ -588,10 +620,11 @@ class Noisy:
                 _, _, err = hot.HOT(method, lamb_pts, lamb_obj, 
                                     lamb_pts_values, lamb_obj_values, solution)
                 errs.append(err)
+                
     
             errors.append(np.mean(errs))
             stds.append(np.std(errs, ddof=1))
-    
+        
         plt.figure(figsize=(12, 10))
         plt.plot(alpha_values, errors, label="Mean error", color="blue")
         plt.fill_between(
@@ -609,6 +642,20 @@ class Noisy:
         plt.grid(True)
         plt.tight_layout()
         plt.show()
+        
+        os.makedirs("data_noise", exist_ok=True)
+        left = len(self.x)
+        right = len(self.y)
+        left_0 = len(self.x[0])
+        right_0 = len(self.y[0])
+        file = f"data_noise/{method}_{left}_{left_0}_{right}_{right_0}_HOT.csv"
+        
+        with open(file, mode="w", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(["alpha", "mean_error", "std_error"])
+            for alpha, err, std in zip(alpha_values, errors, stds):
+                writer.writerow([f"{alpha:.5e}", f"{err:.6f}", f"{std:.6f}"])
+        
 
 
 class HOT:

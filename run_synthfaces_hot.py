@@ -51,6 +51,7 @@ print("Matching error:", err)
 
 print("\nComputation of the stability of the HOT under increasing Noise for the Corrected Distance between Lines - see Figs")
 reg_values = np.logspace(-5, 1, 10)
+alpha_values = np.logspace(-5, 3, 15)
 
-synth_faces.compute_noisy_HOT(left_type='sub', right_type='sub', method='CorrectedLine', solution= np.eye(4), lamb_pts=None, lamb_obj=None, lamb_pts_values=reg_values, lamb_obj_values=reg_values, alpha_values=reg_values, n_repeat=10)
-synth_faces.compute_noisy_HOT(left_type='dense', right_type='dense', method='CorrectedLine', solution= np.eye(4), lamb_pts=None, lamb_obj=None, lamb_pts_values=reg_values, lamb_obj_values=reg_values, alpha_values=reg_values, n_repeat=10)
+synth_faces.compute_noisy_HOT(left_type='sub', right_type='sub', method='CorrectedLine', solution= np.eye(4), lamb_pts=None, lamb_obj=None, lamb_pts_values=reg_values, lamb_obj_values=reg_values, alpha_values=alpha_values, n_repeat=10)
+synth_faces.compute_noisy_HOT(left_type='dense', right_type='dense', method='CorrectedLine', solution= np.eye(4), lamb_pts=None, lamb_obj=None, lamb_pts_values=reg_values, lamb_obj_values=reg_values, alpha_values=alpha_values, n_repeat=10)

@@ -13,6 +13,7 @@ import numpy as np
 from numpy.linalg import svd
 import scipy.io
 import matplotlib.pyplot as plt
+from matplotlib.colors import LogNorm
 import ot
 
 from utils import Points_Tools, EpipolarDistance, LineDistance
@@ -146,15 +147,16 @@ class SynthFaces:
     def plot_data(self):
         """
         Plots 3D ground truth landmarks for each face.
-    
+        
         Displays both the original and the subsampled 3D Landmarks,
         with points color-coded per face in a 3D scatter plot.
         """
-        # 3D original ground truth
+        
+        # === 3D original ground truth ===
         print("\n== 3D Landmarks ==")
         print("Shape of original 3D Landmarks:", self.orig3d_gt.shape)
         print("Shape of subsampled 3D Landmarks:", self.sub3d_gt.shape)
-    
+        
         plt.figure(figsize=(10, 10))
         ax = plt.axes(projection='3d')
         for i in range(self.orig3d_gt.shape[0]):
@@ -164,14 +166,13 @@ class SynthFaces:
                 self.orig3d_gt[i, :, 1],
                 label=f'Face {i + 1}'
             )
-        ax.set_xlabel('X')
-        ax.set_ylabel('Z')
-        ax.set_zlabel('Y')
-        ax.set_title('Original 3D Landmarks')
+        ax.set_xlabel('X', fontsize=14)
+        ax.set_ylabel('Z',  fontsize=14)
+        #ax.set_zlabel('Y',  fontsize=14)
         ax.legend()
         plt.show()
-    
-        # 3D subsampled ground truth
+        
+        # === 3D subsampled ground truth ===
         plt.figure(figsize=(10, 10))
         ax = plt.axes(projection='3d')
         for i in range(self.sub3d_gt.shape[0]):
@@ -181,71 +182,73 @@ class SynthFaces:
                 self.sub3d_gt[i, :, 1],
                 label=f'Face {i + 1}'
             )
-        ax.set_xlabel('X')
-        ax.set_ylabel('Z')
-        ax.set_zlabel('Y')
-        ax.set_title('Subsampled 3D Landmarks')
+        ax.set_xlabel('X', fontsize=14)
+        ax.set_ylabel('Z',  fontsize=14)
+        #ax.set_zlabel('Y')
         ax.legend()
         plt.show()
         
-    def plot_2d_projections(self):
-        """
-        Plots 2D projected landmarks from both the benchmark 
-        and ground truth datasets.
-    
-        Includes:
-        - Original and subsampled 2D landmarks from left and right views
-        - Per-face 2D landmarks for both views (original and subsampled)
-        """
-        # 2D original points
+        # === Full Data 2D points ===
         plt.figure(figsize=(10, 10))
-        plt.plot(*self.orig2d_l_b.T, 'ro', label='Original Left View')
-        plt.plot(*self.orig2d_r_b.T, 'bo', label='Original Right View')
+        plt.plot(self.orig2d_l_b[:, 0], self.orig2d_l_b[:, 1], 'ro', 
+                 label='Left - Full Data')
+        plt.plot(self.orig2d_r_b[:, 0], self.orig2d_r_b[:, 1], 'bo', 
+                 label='Right - Full Data')
         plt.legend()
-        plt.title('Projected Original 2D Landmarks')
-        plt.xlabel('X')
-        plt.ylabel('Y')
-        plt.grid(True)
+        #plt.title('Full Data 2D points')
         plt.show()
         
-        # 2D subsampled points
+        # === Subsampled 2D points ===
         plt.figure(figsize=(10, 10))
-        plt.plot(*self.sub2d_l_b.T, 'ro', label='Subsampled Left View')
-        plt.plot(*self.sub2d_r_b.T, 'bo', label='Subsampled Right View')
+        plt.plot(self.sub2d_l_b[:, 0], self.sub2d_l_b[:, 1], 'ro', 
+                 label='Left - Subsampled')
+        plt.plot(self.sub2d_r_b[:, 0], self.sub2d_r_b[:, 1], 'bo', 
+                 label='Right - Subsampled')
         plt.legend()
-        plt.title('Projected Subsampled 2D Landmarks')
-        plt.xlabel('X')
-        plt.ylabel('Y')
-        plt.grid(True)
+        #plt.title('Subsampled 2D points')
         plt.show()
         
-        # Face-based 2D points
-        nb_faces = self.orig2d_l_face.shape[0]
-        print("\n== 2D Faces ==")
-        print("Number of faces:", nb_faces)
-        print("Shape of original 2D face Landmarks:", 
-              self.orig2d_l_face.shape)
-        print("Shape of subsampled 2D face Landmarks:", 
-              self.sub2d_l_face.shape)
-        
-        plt.figure(figsize=(12, 12))
-        for face in range(nb_faces):
-            plt.subplot(2, 2, face + 1)
-            plt.plot(*self.orig2d_l_face[face].T, 'ro', 
-                     label='Original Left')
-            plt.plot(*self.orig2d_r_face[face].T, 'bo', 
-                     label='Original Right')
-            plt.plot(*self.sub2d_l_face[face].T, 'k+', 
-                     label='Subsampled Left')
-            plt.plot(*self.sub2d_r_face[face].T, 'k+', 
-                     label='Subsampled Right')
-            plt.title(f'Face {face + 1} – 2D Landmarks')
-            plt.xlabel('X')
-            plt.ylabel('Y')
+        # === 1 plot per face ===
+        for face in range(self.nb_faces):
+            plt.figure(figsize=(6, 6))
+            plt.plot(self.orig2d_l_face[face, :, 0],
+                     self.orig2d_l_face[face, :, 1],
+                     'ro', label='Left Full Data')
+            plt.plot(self.orig2d_r_face[face, :, 0],
+                     self.orig2d_r_face[face, :, 1],
+                     'bo', label='Right Full Data')
+            plt.plot(self.sub2d_l_face[face, :, 0],
+                     self.sub2d_l_face[face, :, 1],
+                     'k+', markersize=10, label='Subsampled')
+            plt.plot(self.sub2d_r_face[face, :, 0],
+                     self.sub2d_r_face[face, :, 1],
+                     'k+', markersize=10)
+            #plt.title(f'Face {face+1}')
+            plt.axis("equal")
             plt.legend()
-            plt.grid(True)
-        plt.tight_layout()
+            plt.show()
+        
+        plt.figure(figsize=(10, 10))
+        for face in range(self.nb_faces):
+            plt.plot(self.orig2d_l_face[face, :, 0],
+                     self.orig2d_l_face[face, :, 1],
+                     'o', markersize=3, label=f'Face {face+1}')
+
+        plt.legend()
+        plt.ylim((350, 750))
         plt.show()
+        
+        plt.figure(figsize=(10, 10))
+        for face in range(self.nb_faces):
+            plt.plot(self.orig2d_r_face[face, :, 0],
+                     self.orig2d_r_face[face, :, 1],
+                     'o', markersize=3, label=f'Face {face+1}')
+        plt.legend()
+        plt.ylim((350, 750))
+        plt.show()
+
+
+        
 
     def plot_epipolar_lines(self, 
         n_lines: int =20
@@ -258,12 +261,10 @@ class SynthFaces:
         - n_lines (int, optional): Number of epipolar lines 
             and corresponding points to display.
         """
-        # Extract left-view subsampled points
         x = self.sub2d_l_b  # [N, 2] array
-        x_h = Points_Tools.add_1_to_points(x)  # Convert to homogeneous coordinates [N, 3]
+        x_h = Points_Tools.add_1_to_points(x)
     
-        # Compute epipolar lines using the fundamental matrix F
-        L = EpipolarDistance.calcul_epipolar_lines(x_h, self.F)  # [N, 3] array of [a, b, c] coefficients
+        L = EpipolarDistance.calcul_epipolar_lines(x_h, self.F)
     
         xs = np.linspace(700, 1100, 1000)
     
@@ -277,30 +278,32 @@ class SynthFaces:
         L_subset = L[:n_lines]
     
         plt.figure(figsize=(12, 12))
-        
-        # Plot epipolar lines
+
+        # Plot epipolar lines (thicker lines)
         for li in L_subset:
             plt.plot(xs, compute_epipolar_y(xs, li), color='black', 
-                     linewidth=1, alpha=0.6)
-    
+                     linewidth=2, alpha=0.6)
+        
         # Plot corresponding right-view subsampled points for face 1 and face 3
         plt.plot(
             self.sub2d_r_face[0, :n_lines, 0], 
             self.sub2d_r_face[0, :n_lines, 1],
-            'ro', label='Subsampled Right View – Face 1'
+            'ro', markersize=10, label='Subsampled Right View – Face 1'
         )
         plt.plot(
             self.sub2d_r_face[2, :n_lines, 0], 
             self.sub2d_r_face[2, :n_lines, 1],
-            'bo', label='Subsampled Right View – Face 3'
+            'bo', markersize=10, label='Subsampled Right View – Face 3'
         )
         
-        plt.title("""Epipolar Lines from Left Subsampled Points with Right View Points from Faces 1 & 3""")
-        plt.xlabel("X")
-        plt.ylabel("Y")
+        
+        # Grid, legend, and tick sizes
         plt.grid(True)
-        plt.legend()
+        plt.legend(fontsize=16)
+        plt.tick_params(labelsize=12)
+        
         plt.show()
+
 
         
     def _prepare_data_and_cost(self, 
@@ -462,21 +465,18 @@ class SynthFaces:
         G = ot.emd(a, b, C)
     
         if plot:
-            plt.figure(figsize=(12, 5))
-    
-            plt.subplot(1, 2, 1)
-            plt.imshow(C, cmap='viridis')
-            plt.title('Cost matrix')
-            plt.colorbar()
-    
-            plt.subplot(1, 2, 2)
-            plt.imshow(G, cmap='plasma')
-            plt.title('Optimal transport plan')
-            plt.colorbar()
-    
-            plt.tight_layout()
+            plt.figure(figsize=(10, 10))
+            plt.imshow(C, cmap='plasma_r', norm=LogNorm())
+            #plt.title('Cost matrix')
+            plt.colorbar(fraction=0.04, pad=0.02)
             plt.show()
-    
+            
+            plt.figure(figsize=(10, 10))
+            plt.imshow(G, cmap='plasma')
+            #plt.title('Optimal transport plan')
+            plt.colorbar(fraction=0.04, pad=0.02)
+            plt.show()
+        
         if error:
             nb_error = sum(1 for i in range(N) if G[i, i] == 0)
             print("OT matching - EMD algorithm")
@@ -829,7 +829,6 @@ class SynthFaces:
                                   n_repeat, 
                                   faces_l, 
                                   faces_r, 
-                                  method,
                                   eta, 
                                   p_value_threshold, 
                                   alpha_values)

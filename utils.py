@@ -13,6 +13,9 @@ Date: 2025-07-11
 
 import numpy as np
 import open3d as o3d
+import os
+import csv
+import matplotlib.pyplot as plt
 
 class Points_Tools:
     @staticmethod
@@ -206,6 +209,145 @@ class Points_Tools:
 
         R = Rx @ Ry @ Rz
         return R
+    
+    @staticmethod
+    def plot_noisy_results_HOT(filename: str):
+        """
+        Load and plot noise sensitivity results from a CSV file in 
+        'data_noise/'.
+    
+        Parameters
+        ----------
+        filename : str
+            The CSV filename located in the 'data_noise/' directory.
+        """
+        path = os.path.join("data_noise", filename)
+    
+        if not os.path.exists(path):
+            raise FileNotFoundError(f"File '{path}' does not exist.")
+    
+        # Load CSV data
+        data = np.loadtxt(path, delimiter=',', skiprows=1)
+        alpha = data[:, 0]
+        errors = data[:, 1]
+        stds = data[:, 2]
+    
+        # Plot
+        plt.figure(figsize=(10, 10))
+        plt.plot(alpha, errors, label="Mean error", color="blue")
+        plt.fill_between(alpha, errors - stds, errors + stds, color="blue", 
+                         alpha=0.2)
+        plt.xscale("log")
+        plt.xlabel(r"Noise level $\alpha$", fontsize=14)
+        plt.ylabel("Error rate", fontsize=14)
+    
+        # Title from filename
+        #title = filename.replace("_HOT.csv", "").replace("_", " ")
+        #plt.title(f"Assignment errors for {title}")
+        plt.tick_params(axis='both', labelsize=14)
+        plt.legend(fontsize=14)
+        plt.grid(True)
+        plt.tight_layout()
+        plt.show()
+        
+    @staticmethod
+    def plot_matching_vs_noise(filename: str, p_value_threshold: float = 0.05):
+        """
+        Plot hypothesis rejection and assignment error curves from a CSV file.
+        
+        Parameters
+        ----------
+        filename : str
+            Name of the CSV file in 'data_noise/' folder.
+        p_value_threshold : float, optional
+            Threshold used to interpret H₀ rejection (default is 0.05).
+        
+        Returns
+        -------
+        None
+        """
+        filepath = os.path.join("data_noise", filename)
+        if not os.path.exists(filepath):
+            raise FileNotFoundError(f"File '{filepath}' not found.")
+    
+        # Initialize storage
+        alpha_values = []
+        error_reject_kl, std_reject_kl = [], []
+        error_mean_face_kl, std_mean_face_kl = [], []
+        error_worst_face_kl, std_worst_face_kl = [], []
+        
+        # Read CSV
+        with open(filepath, "r") as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                alpha_values.append(
+                    float(row["alpha"]))
+                error_reject_kl.append(
+                    float(row["mean_reject_kl"]))
+                std_reject_kl.append(
+                    float(row["std_reject_kl"]))
+                error_mean_face_kl.append(
+                    float(row["mean_mean_face_error_kl"]))
+                std_mean_face_kl.append(
+                    float(row["std_mean_face_error_kl"]))
+                error_worst_face_kl.append(
+                    float(row["mean_worst_face_error_kl"]))
+                std_worst_face_kl.append(
+                    float(row["std_worst_face_error_kl"]))
+    
+        alpha_values = np.array(alpha_values)
+    
+        # 1. Plot H₀ rejection rate
+        plt.figure(figsize=(10, 10))
+        plt.plot(alpha_values, error_reject_kl, label="H₀ rejections", 
+                 color="blue")
+        plt.fill_between(
+            alpha_values,
+            np.array(error_reject_kl) - np.array(std_reject_kl),
+            np.array(error_reject_kl) + np.array(std_reject_kl),
+            color="blue",
+            alpha=0.2,
+        )
+        plt.xscale('log')
+        plt.xlabel(r"Noise level $\alpha$", fontsize=14)
+        plt.ylabel("H₀ rejections (count)", fontsize=14)
+        plt.legend(fontsize=14)
+        plt.tick_params(axis='both', labelsize=14)
+        plt.grid(True)
+        plt.tight_layout()
+        plt.show()
+        
+        # 2. Plot assignment errors (mean and worst face errors)
+        plt.figure(figsize=(10, 10))
+        plt.plot(alpha_values, error_mean_face_kl, 
+                 label="Mean face error", color="blue")
+        plt.fill_between(
+            alpha_values,
+            np.array(error_mean_face_kl) - np.array(std_mean_face_kl),
+            np.array(error_mean_face_kl) + np.array(std_mean_face_kl),
+            color="blue",
+            alpha=0.2,
+        )
+        plt.plot(alpha_values, error_worst_face_kl, ':', 
+                 label="Worst face error", color="blue")
+        plt.fill_between(
+            alpha_values,
+            np.array(error_worst_face_kl) - np.array(std_worst_face_kl),
+            np.array(error_worst_face_kl) + np.array(std_worst_face_kl),
+            color="blue",
+            alpha=0.2,
+        )
+        plt.hlines(0.5, np.min(alpha_values), np.max(alpha_values), 
+                   color='orange', label="Threshold 0.5")
+        plt.xscale('log')
+        plt.xlabel(r"Noise level $\alpha$", fontsize=14)
+        plt.ylabel("Error rate", fontsize=14)
+        plt.tick_params(axis='both', labelsize=14)
+        #plt.title("Assignment errors under increasing noise")
+        plt.legend(fontsize=14)
+        plt.grid(True)
+        plt.tight_layout()
+        plt.show()
     
 class EpipolarDistance:
     @staticmethod
