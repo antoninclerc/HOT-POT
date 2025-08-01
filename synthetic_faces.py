@@ -15,9 +15,10 @@ import scipy.io
 import matplotlib.pyplot as plt
 from matplotlib.colors import LogNorm
 import ot
+import time
 
-from utils import Points_Tools, EpipolarDistance, LineDistance
-from OT_solvers import UOT, Noisy, HOT, Visible_Points
+from utils import Points_Tools, EpipolarDistance, LineDistance, Visible_Points
+from OT_solvers import UOT, Noisy, HOT
 
 class SynthFaces:
     def __init__(
@@ -168,7 +169,6 @@ class SynthFaces:
             )
         ax.set_xlabel('X', fontsize=14)
         ax.set_ylabel('Z',  fontsize=14)
-        #ax.set_zlabel('Y',  fontsize=14)
         ax.legend()
         plt.show()
         
@@ -184,7 +184,6 @@ class SynthFaces:
             )
         ax.set_xlabel('X', fontsize=14)
         ax.set_ylabel('Z',  fontsize=14)
-        #ax.set_zlabel('Y')
         ax.legend()
         plt.show()
         
@@ -195,7 +194,6 @@ class SynthFaces:
         plt.plot(self.orig2d_r_b[:, 0], self.orig2d_r_b[:, 1], 'bo', 
                  label='Right - Full Data')
         plt.legend()
-        #plt.title('Full Data 2D points')
         plt.show()
         
         # === Subsampled 2D points ===
@@ -205,7 +203,6 @@ class SynthFaces:
         plt.plot(self.sub2d_r_b[:, 0], self.sub2d_r_b[:, 1], 'bo', 
                  label='Right - Subsampled')
         plt.legend()
-        #plt.title('Subsampled 2D points')
         plt.show()
         
         # === 1 plot per face ===
@@ -223,32 +220,31 @@ class SynthFaces:
             plt.plot(self.sub2d_r_face[face, :, 0],
                      self.sub2d_r_face[face, :, 1],
                      'k+', markersize=10)
-            #plt.title(f'Face {face+1}')
             plt.axis("equal")
             plt.legend()
             plt.show()
         
+        # === Caméra gauche ===
         plt.figure(figsize=(10, 10))
         for face in range(self.nb_faces):
             plt.plot(self.orig2d_l_face[face, :, 0],
                      self.orig2d_l_face[face, :, 1],
                      'o', markersize=3, label=f'Face {face+1}')
-
         plt.legend()
         plt.ylim((350, 750))
         plt.show()
         
+        # === Caméra droite ===
         plt.figure(figsize=(10, 10))
         for face in range(self.nb_faces):
             plt.plot(self.orig2d_r_face[face, :, 0],
                      self.orig2d_r_face[face, :, 1],
                      'o', markersize=3, label=f'Face {face+1}')
+        #plt.axis("equal")
         plt.legend()
         plt.ylim((350, 750))
-        plt.show()
-
-
-        
+        #plt.title("Right Camera")
+        plt.show()        
 
     def plot_epipolar_lines(self, 
         n_lines: int =20
@@ -261,9 +257,11 @@ class SynthFaces:
         - n_lines (int, optional): Number of epipolar lines 
             and corresponding points to display.
         """
+        # Extract left-view subsampled points
         x = self.sub2d_l_b  # [N, 2] array
         x_h = Points_Tools.add_1_to_points(x)
     
+        # Compute epipolar lines using the fundamental matrix F
         L = EpipolarDistance.calcul_epipolar_lines(x_h, self.F)
     
         xs = np.linspace(700, 1100, 1000)
@@ -296,16 +294,12 @@ class SynthFaces:
             'bo', markersize=10, label='Subsampled Right View – Face 3'
         )
         
-        
-        # Grid, legend, and tick sizes
         plt.grid(True)
         plt.legend(fontsize=16)
         plt.tick_params(labelsize=12)
         
         plt.show()
 
-
-        
     def _prepare_data_and_cost(self, 
         data: str, 
         method: str
@@ -466,13 +460,13 @@ class SynthFaces:
     
         if plot:
             plt.figure(figsize=(10, 10))
-            plt.imshow(C, cmap='plasma_r', norm=LogNorm())
+            plt.imshow(C, cmap='plasma', norm=LogNorm())
             #plt.title('Cost matrix')
             plt.colorbar(fraction=0.04, pad=0.02)
             plt.show()
             
             plt.figure(figsize=(10, 10))
-            plt.imshow(G, cmap='plasma')
+            plt.imshow(G, cmap='plasma_r')
             #plt.title('Optimal transport plan')
             plt.colorbar(fraction=0.04, pad=0.02)
             plt.show()
@@ -752,8 +746,8 @@ class SynthFaces:
     
         results = uot_faces.match_faces(Pi)
         uot_faces.print_results(
-            f"Matching from {left_type} to {right_type} with {method} distance",
-            results)
+        f"Matching from {left_type} to {right_type} with {method} distance",
+        results)
         print(f"Regularization used : {best_reg}")
         return Pi, best_reg
     
@@ -1085,4 +1079,157 @@ class SynthFaces:
         
         noisy_uot.Noisy_HOT(method, lamb_pts, lamb_obj, lamb_pts_values, 
                             lamb_obj_values, solution, alpha_values, n_repeat)
+        
+    def _timed_cost_matrix(self, method_name, func, *args, label=""):
+        """
+        Utility to time the execution of a cost matrix function.
+
+        Inputs:
+            method_name (str): Name of the method for display.
+            func (Callable): Function to compute the cost matrix.
+            *args: Arguments to pass to the function.
+            label (str): Description of the data (e.g., "Subsampled", "Full").
+        """
+        start = time.time()
+        _ = func(*args)
+        end = time.time()
+        print("\nExecution time for Cost Matrix with "
+              f"{method_name} using {label} data: "
+              f"{end - start:.6f} seconds")
+
+    def _timed_method_generic(self, method_name, func, *args, label=""):
+        """
+        Utility to time the execution of any method.
+    
+        Inputs:
+            method_name (str): Name of the method for display.
+            func (Callable): Function to call.
+            *args: Arguments to pass to the function.
+            label (str): Contextual description (e.g., "Dense - Epipolar").
+        """
+        start = time.time()
+        func(*args)
+        end = time.time()
+        print(f"\nExecution time for {method_name} [{label}]: "
+              f"{end - start:.6f} seconds")
+    
+    
+    def running_time(self):
+        """
+        Compare execution times of cost matrix computation methods,
+        OT solvers, naive matching, and unbalanced OT using 
+        subsampled and full 2D point data.
+        """
+        # --- Subsampled data ---
+        points_l = Points_Tools.add_1_to_points(self.sub2d_l_b)
+        points_r = Points_Tools.add_1_to_points(self.sub2d_r_b)
+    
+        self._timed_cost_matrix("Epipolar Distance",
+                                EpipolarDistance.cost_matrix,
+                                points_l, points_r, self.F,
+                                label="Subsampled")
+    
+        self._timed_cost_matrix("Line Distance",
+                                LineDistance.cost_matrix_lines,
+                                points_l, points_r,
+                                self.K_b, self.K_b,
+                                self.R_left_b, self.R_right_b,
+                                self.t_left_b, self.t_right_b,
+                                label="Subsampled")
+    
+        self._timed_cost_matrix("Corrected Line Distance",
+                                LineDistance.cost_matrix_lines_corrected,
+                                points_l, points_r,
+                                self.K_b, self.K_b,
+                                self.R_left_b, self.R_right_b,
+                                self.t_left_b, self.t_right_b,
+                                label="Subsampled")
+    
+        # --- Full data ---
+        points_l = Points_Tools.add_1_to_points(self.orig2d_l_b)
+        points_r = Points_Tools.add_1_to_points(self.orig2d_r_b)
+    
+        self._timed_cost_matrix("Epipolar Distance",
+                                EpipolarDistance.cost_matrix,
+                                points_l, points_r, self.F,
+                                label="Full")
+    
+        self._timed_cost_matrix("Line Distance",
+                                LineDistance.cost_matrix_lines,
+                                points_l, points_r,
+                                self.K_b, self.K_b,
+                                self.R_left_b, self.R_right_b,
+                                self.t_left_b, self.t_right_b,
+                                label="Full")
+    
+        self._timed_cost_matrix("Corrected Line Distance",
+                                LineDistance.cost_matrix_lines_corrected,
+                                points_l, points_r,
+                                self.K_b, self.K_b,
+                                self.R_left_b, self.R_right_b,
+                                self.t_left_b, self.t_right_b,
+                                label="Full")
+    
+        # --- Optimal Transport ---
+        for mode in ['dense', 'sub']:
+            for method in ['Epipolar', 'Line', 'CorrectedLine']:
+                label = f"{mode.capitalize()} - {method}"
+                self._timed_method_generic("compute_OT", 
+                                           self.compute_OT, mode, 
+                                           method, False, False, label=label)
+    
+        # --- Naive Matching ---
+        for mode in ['dense', 'sub']:
+            for method in ['Epipolar', 'Line', 'CorrectedLine']:
+                label = f"{mode.capitalize()} - {method}"
+                self._timed_method_generic("naive_matching", 
+                                           self.naive_matching, 
+                                           mode, method, False, False, 
+                                           label=label)
+    
+        # --- Unbalanced OT ---
+        self._timed_method_generic("solve_uot", self.solve_uot,
+                                   'sub', 'dense', 'Line',
+                                   5e-5, 1e-3, 
+                                   label="Sub → Dense - Line")
+    
+        self._timed_method_generic("solve_uot", self.solve_uot,
+                                   'dense', 'sub', 'Line',
+                                   5e-5, 1e-3, 
+                                   label="Dense → Sub - Line")
+    
+        self._timed_method_generic("solve_uot", self.solve_uot,
+                                   'sub', 'dense', 'Epipolar',
+                                   1e-5, 0.5, 
+                                   label="Sub → Dense - Epipolar")
+    
+        self._timed_method_generic("solve_uot", self.solve_uot,
+                                   'dense', 'sub', 'Epipolar',
+                                   1e-5, 1e-3, 
+                                   label="Dense → Sub - Epipolar")
+    
+        self._timed_method_generic("solve_uot", self.solve_uot,
+                                   'sub', 'dense', 'CorrectedLine',
+                                   1e-5, 5e-5, 
+                                   label="Sub → Dense - CorrectedLine")
+    
+        self._timed_method_generic("solve_uot", self.solve_uot,
+                                   'dense', 'sub', 'CorrectedLine',
+                                   2e-2, 5e-5,
+                                   label="Dense → Sub - CorrectedLine")
+        # --- HOT ---
+        for method in ['Epipolar', 'Line', 'CorrectedLine']:
+            for left_type, right_type, lamb_pts in [
+                ('sub', 'sub', (10, 10)),
+                ('dense', 'dense', (10, 10)),
+                ('sub', 'dense', (2, 10)),
+                ('dense', 'sub', (10, 2))
+            ]:
+                label = f"{left_type.capitalize()} → {right_type.capitalize()}"
+                " - {method}"
+                self._timed_method_generic("compute_HOT_faces", 
+                                           self.compute_HOT_faces,
+                                           left_type, right_type, method, 
+                                           np.eye(4), lamb_pts, (2, 2),
+                                           label=label)
    

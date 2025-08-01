@@ -213,8 +213,7 @@ class Points_Tools:
     @staticmethod
     def plot_noisy_results_HOT(filename: str):
         """
-        Load and plot noise sensitivity results from a CSV file in 
-        'data_noise/'.
+        Load and plot noise sensitivity results from a CSV file in 'data_noise/'.
     
         Parameters
         ----------
@@ -233,10 +232,10 @@ class Points_Tools:
         stds = data[:, 2]
     
         # Plot
-        plt.figure(figsize=(10, 10))
+        plt.figure(figsize=(5, 4))
         plt.plot(alpha, errors, label="Mean error", color="blue")
-        plt.fill_between(alpha, errors - stds, errors + stds, color="blue", 
-                         alpha=0.2)
+        plt.fill_between(alpha, errors - stds, errors + stds, 
+                         color="blue", alpha=0.2)
         plt.xscale("log")
         plt.xlabel(r"Noise level $\alpha$", fontsize=14)
         plt.ylabel("Error rate", fontsize=14)
@@ -244,8 +243,11 @@ class Points_Tools:
         # Title from filename
         #title = filename.replace("_HOT.csv", "").replace("_", " ")
         #plt.title(f"Assignment errors for {title}")
-        plt.tick_params(axis='both', labelsize=14)
-        plt.legend(fontsize=14)
+        plt.tick_params(axis='both', labelsize=10)
+        plt.xscale('log')
+        plt.xlabel(r"Noise level $\alpha$")
+        plt.ylabel("Error")
+        plt.legend()
         plt.grid(True)
         plt.tight_layout()
         plt.show()
@@ -280,20 +282,29 @@ class Points_Tools:
         with open(filepath, "r") as file:
             reader = csv.DictReader(file)
             for row in reader:
-                alpha_values.append(
-                    float(row["alpha"]))
+                alpha_values.append(float(row["alpha"]))
+        
                 error_reject_kl.append(
-                    float(row["mean_reject_kl"]))
+                    float(row["mean_reject_kl"])
+                )
                 std_reject_kl.append(
-                    float(row["std_reject_kl"]))
+                    float(row["std_reject_kl"])
+                )
+        
                 error_mean_face_kl.append(
-                    float(row["mean_mean_face_error_kl"]))
+                    float(row["mean_mean_face_error_kl"])
+                )
                 std_mean_face_kl.append(
-                    float(row["std_mean_face_error_kl"]))
+                    float(row["std_mean_face_error_kl"])
+                )
+        
                 error_worst_face_kl.append(
-                    float(row["mean_worst_face_error_kl"]))
+                    float(row["mean_worst_face_error_kl"])
+                )
                 std_worst_face_kl.append(
-                    float(row["std_worst_face_error_kl"]))
+                    float(row["std_worst_face_error_kl"])
+                )
+
     
         alpha_values = np.array(alpha_values)
     
@@ -318,7 +329,7 @@ class Points_Tools:
         plt.show()
         
         # 2. Plot assignment errors (mean and worst face errors)
-        plt.figure(figsize=(10, 10))
+        plt.figure(figsize=(5, 4))
         plt.plot(alpha_values, error_mean_face_kl, 
                  label="Mean face error", color="blue")
         plt.fill_between(
@@ -340,11 +351,11 @@ class Points_Tools:
         plt.hlines(0.5, np.min(alpha_values), np.max(alpha_values), 
                    color='orange', label="Threshold 0.5")
         plt.xscale('log')
-        plt.xlabel(r"Noise level $\alpha$", fontsize=14)
-        plt.ylabel("Error rate", fontsize=14)
-        plt.tick_params(axis='both', labelsize=14)
-        #plt.title("Assignment errors under increasing noise")
-        plt.legend(fontsize=14)
+        plt.tick_params(axis='both', labelsize=10)
+        plt.xscale('log')
+        plt.xlabel(r"Noise level $\alpha$")
+        plt.ylabel("Error")
+        plt.legend()
         plt.grid(True)
         plt.tight_layout()
         plt.show()
@@ -631,6 +642,78 @@ class LineDistance:
             C[i, :] = np.where(mask, d_line, d_naive)
 
         return C
+    
+    @staticmethod
+    def cost_matrix_lines_corrected_z(x1, x2, K1, K2, R1, R2, t1, t2, z_min=None, z_max=None, lamb_penal=1.):
+        x1 = np.asarray(x1)
+        x2 = np.asarray(x2)
+        N = x1.shape[0]
+        M = x2.shape[0]
+        C = np.zeros((N, M))
+    
+        # Pré-traitements pour x2 (utilisé pour tous i)
+        l2_cam = LineDistance.vecteur_point(x2, K2)       # (M, 3)
+        l2_g = LineDistance.changement_repere_vecteurdirecteur(l2_cam, R2)  # (M, 3)
+        zero = np.zeros((M, 3))
+        x2_g = LineDistance.changement_repere_point(zero, t2, R2)  # (M, 3)
+    
+        for i in range(N):
+            # Point de x1 dans le repère caméra 1
+            l1_cam = LineDistance.vecteur_point(x1[i], K1)      # (3,)
+            l1_g = LineDistance.changement_repere_vecteurdirecteur(l1_cam, R1)  # (3,)
+            x1_g = LineDistance.changement_repere_point(np.zeros(3), t1, R1)     # (3,)
+    
+            # Réplication pour vectorisation
+            l1_tile = np.tile(l1_g, (M, 1))  # (M, 3)
+            x1_tile = np.tile(x1_g, (M, 1))  # (M, 3)
+    
+            # Calculs géométriques
+            n = np.cross(l1_tile, l2_g)  # (M, 3)
+            n1 = np.cross(n, l2_g)       # (M, 3)
+            n2 = np.cross(n, l1_tile)    # (M, 3)
+            x = x2_g - x1_tile           # (M, 3)
+    
+            c1 = np.sum(x * n1, axis=1) / np.sum(l1_tile * n1, axis=1)
+            c2 = -np.sum(x * n2, axis=1) / np.sum(l2_g * n2, axis=1)
+    
+            B1 = x1_tile + c1[:, np.newaxis] * l1_tile  # (M, 3)
+            B2 = x2_g + c2[:, np.newaxis] * l2_g        # (M, 3)          
+    
+            # Re-projection dans les caméras
+            B1_l = B1 @ R1.T + t1  # (M, 3)
+            B2_r = B2 @ R2.T + t2  # (M, 3)
+            
+            # Condition de validité
+            mask = (B1_l[:, 2] > 0) & (B2_r[:, 2] > 0)
+    
+            # Distance entre lignes (si ok) ou entre centres
+            numer = np.abs(np.sum(np.cross(l1_tile, l2_g) * x, axis=1))
+            denom = np.linalg.norm(np.cross(l1_tile, l2_g), axis=1) + 1e-12
+            d_ligne = numer / denom
+            
+            if z_min is not None and z_max is not None:
+                z_center = 0.5 * (z_min + z_max)
+                z_radius = 0.5 * (z_max - z_min)
+                z_intersection = 0.5 * (B1[:, 2] + B2[:, 2])  # (M,)
+    
+                # Écart par rapport à la zone admissible
+                z_deviation = np.abs(z_intersection - z_center) - z_radius
+                z_deviation_clipped = np.where(z_deviation > 0, z_deviation, 0.0)
+    
+                # Appliquer seulement sur les cas valides (mask)
+                z_penalty = np.where(mask, z_deviation_clipped**2, 0.0)
+    
+                # Ajouter la pénalisation à la distance ligne
+                d_ligne += lamb_penal * z_penalty
+    
+    
+            d_naif = np.linalg.norm(x, axis=1)
+    
+            C[i, :] = np.where(mask, d_ligne, d_naif)
+    
+        return C
+    
+    
 
 class Visible_Points:
     def __init__(

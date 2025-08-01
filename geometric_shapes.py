@@ -11,8 +11,8 @@ Date: 2025-07-11
 import numpy as np
 import matplotlib.pyplot as plt
 
-from utils import Points_Tools, EpipolarDistance
-from OT_solvers import Noisy, HOT, Visible_Points
+from utils import Points_Tools, EpipolarDistance, Visible_Points
+from OT_solvers import Noisy, HOT
 
 SEED_SHAPES = 123  # Fixed seed for reproducibility of synthetic shapes
 

@@ -1,7 +1,8 @@
 """
 OT_solvers.py
 
-This module provides implementations for the following Optimal Transport variants:
+This module provides implementations for the following Optimal 
+Transport variants:
 - Unbalanced Optimal Transport (UOT)
 - Noisy Optimal Transport (robust to perturbations)
 - Higher-Order Transport (HOT)
@@ -459,7 +460,7 @@ class Noisy:
             std_worst_face_kl.append(float(np.std(worsts_kl, ddof=1)))
 
         # Plot hypothesis rejections vs noise
-        plt.figure(figsize=(12, 10))
+        plt.figure(figsize=(5, 4))
         plt.plot(alpha_values, error_reject_kl, label="H₀ rejections – KL", 
                  color="blue")
         plt.fill_between(
@@ -472,15 +473,15 @@ class Noisy:
         plt.xscale('log')
         plt.xlabel(r"Noise level $\alpha$")
         plt.ylabel("H₀ rejections (count)")
-        plt.title("Matching performance vs noise "
-                  f"($p$-value ≤ {p_value_threshold})")
+        #plt.title("Matching performance vs noise "
+                  #f"($p$-value ≤ {p_value_threshold})")
         plt.legend()
         plt.grid(True)
         plt.tight_layout()
         plt.show()
 
         # Plot assignment errors vs noise
-        plt.figure(figsize=(12, 10))
+        plt.figure(figsize=(5, 4))
         plt.plot(alpha_values, error_mean_face_kl, 
                  label="Mean face error", color="blue")
         plt.fill_between(
@@ -504,7 +505,7 @@ class Noisy:
         plt.xscale('log')
         plt.xlabel(r"Noise level $\alpha$")
         plt.ylabel("Error metrics")
-        plt.title("Assignment errors under increasing noise ")
+        #plt.title("Assignment errors under increasing noise ")
         plt.legend()
         plt.grid(True)
         plt.tight_layout()
@@ -625,7 +626,7 @@ class Noisy:
             errors.append(np.mean(errs))
             stds.append(np.std(errs, ddof=1))
         
-        plt.figure(figsize=(12, 10))
+        plt.figure(figsize=(5, 4))
         plt.plot(alpha_values, errors, label="Mean error", color="blue")
         plt.fill_between(
             alpha_values,
@@ -637,7 +638,7 @@ class Noisy:
         plt.xscale('log')
         plt.xlabel(r"Noise level $\alpha$")
         plt.ylabel("Error metrics")
-        plt.title("Assignment errors")
+        #plt.title("Assignment errors")
         plt.legend()
         plt.grid(True)
         plt.tight_layout()

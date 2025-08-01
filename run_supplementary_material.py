@@ -19,6 +19,7 @@ print("\nComputation of the stability of the UOT under increasing Noise")
 alpha_values = np.logspace(-5, 1, 10)
 reg_values = np.logspace(-5, 1, 10)
 
+
 print("\nComputation for the Epipolar Distance - see Fig. ...")
 synth_faces.noisy_UOT(left_type='sub', right_type='sub', method='Epipolar', reg=None, n_repeat=10, alpha_values=alpha_values, reg1_values=reg_values, reg2_values=reg_values)
 synth_faces.noisy_UOT(left_type='dense', right_type='dense', method='Epipolar', reg=None, n_repeat=10, alpha_values=alpha_values, reg1_values=reg_values, reg2_values=reg_values)
@@ -38,6 +39,9 @@ synth_faces.compute_noisy_HOT(left_type='dense', right_type='dense', method='Epi
 print("\nComputation for the Distance between Lines - see Fig. ...")
 synth_faces.compute_noisy_HOT(left_type='sub', right_type='sub', method='Line', solution= np.eye(4), lamb_pts=None, lamb_obj=None, lamb_pts_values=reg_values, lamb_obj_values=reg_values, alpha_values=reg_values, n_repeat=10)
 synth_faces.compute_noisy_HOT(left_type='dense', right_type='dense', method='Line', solution= np.eye(4), lamb_pts=None, lamb_obj=None, lamb_pts_values=reg_values, lamb_obj_values=reg_values, alpha_values=reg_values, n_repeat=10)
+
+print("\nComputation of the running time")
+synth_faces.running_time()
 
 ### Section ...
 print("\nComputation of HOT for geometric shapes")
@@ -179,3 +183,4 @@ for n_left in ns_left:
         print(Pi)
         print("Optimal regularization parameters (lambda):", lamb)
         print("Matching error:", err)
+        
