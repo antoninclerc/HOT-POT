@@ -34,11 +34,8 @@ pip install -r requirements.txt
 ## Project Structure
 
 ```bash
-├── data/                         # Input and generated datasets
-├── data_noise/                  # Precomputed noise data
-├── face_example/                # Example data for faces
+├── data/                        # Input and generated datasets
 ├── functions/                   # Custom functions and dataset classes
-├── thermal_mapping_007/         # Real-world dataset (RGB/Thermal)
 ├── run_synthfaces_uot.py        # Main script for UOT on synthetic faces
 ├── run_synthfaces_hot.py        # Main script for HOT on synthetic faces
 ├── run_realworlddata.py         # Script for real-world thermal/RGB landmark matching
