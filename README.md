@@ -29,6 +29,7 @@ Install the required dependencies with:
 
 ```bash
 pip install -r requirements.txt
+```
 
 ## Project Structure
 
@@ -45,6 +46,7 @@ pip install -r requirements.txt
 ├── run_supplementary_material.py# Script for supplementary figures
 ├── plot_noise.py                # Noise stability plotting
 └── README.md                    # Project documentation
+```
 
 ## Citation
 
