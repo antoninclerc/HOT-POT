@@ -2,12 +2,12 @@
 Results for the section ...
 """
 
-from synthetic_faces import SynthFaces
+from functions.synthetic_faces import SynthFaces
 import numpy as np
 
 ### Loading of the Synthetique Faces Dataset
-benchmark_path = 'face_example/benchmark.mat'
-groundtruth_path = 'face_example/ground_truth.mat'
+benchmark_path = 'data/face_example/benchmark.mat'
+groundtruth_path = 'data/face_example/ground_truth.mat'
 
 synth_faces = SynthFaces(benchmark_path, groundtruth_path)
 synth_faces.load_data()

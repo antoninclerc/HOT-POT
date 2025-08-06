@@ -17,8 +17,8 @@ from matplotlib.colors import LogNorm
 import ot
 import time
 
-from utils import Points_Tools, EpipolarDistance, LineDistance, Visible_Points
-from OT_solvers import UOT, Noisy, HOT
+from .utils import Points_Tools, EpipolarDistance, LineDistance, Visible_Points
+from .OT_solvers import UOT, Noisy, HOT
 
 class SynthFaces:
     def __init__(

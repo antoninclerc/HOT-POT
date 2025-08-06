@@ -23,9 +23,9 @@ import ot
 from scipy.stats import norm
 import os
 import csv
+from datetime import datetime
 
-
-from utils import Points_Tools, EpipolarDistance, LineDistance
+from .utils import Points_Tools, EpipolarDistance, LineDistance
 
 SEED_NOISE = 123
 
@@ -327,7 +327,11 @@ class Noisy:
                                              self.t, self.R)
 
     @staticmethod
-    def add_noise(x: np.ndarray, amp: float, seed: int = None) -> np.ndarray:
+    def add_noise(
+        x: np.ndarray, 
+        amp: float, 
+        seed: int = None
+    ):
         """
         Add Gaussian noise to the first two coordinates of input points.
 
@@ -473,8 +477,6 @@ class Noisy:
         plt.xscale('log')
         plt.xlabel(r"Noise level $\alpha$")
         plt.ylabel("H₀ rejections (count)")
-        #plt.title("Matching performance vs noise "
-                  #f"($p$-value ≤ {p_value_threshold})")
         plt.legend()
         plt.grid(True)
         plt.tight_layout()
@@ -505,20 +507,23 @@ class Noisy:
         plt.xscale('log')
         plt.xlabel(r"Noise level $\alpha$")
         plt.ylabel("Error metrics")
-        #plt.title("Assignment errors under increasing noise ")
         plt.legend()
         plt.grid(True)
         plt.tight_layout()
         plt.show()
         
         # Create output folder if it doesn't exist
-        output_dir = "data_noise"
+        output_dir = "data/data_noise"
         os.makedirs(output_dir, exist_ok=True)
 
         # Generate filename using method and face group names
         left_name = str(M)
         right_name = str(N)
-        filename = f"method_{self.method}_{left_name}_{right_name}.csv"
+        now = datetime.now()
+        timestamp = now.strftime("%y%m%d%H%M")  # Format: aajjmmhhmm
+        
+        filename = (f"{timestamp}_method_{self.method}_" +
+                   f"{left_name}_{right_name}.csv")
         filepath = os.path.join(output_dir, filename)
 
         # Write results to CSV file
@@ -638,18 +643,20 @@ class Noisy:
         plt.xscale('log')
         plt.xlabel(r"Noise level $\alpha$")
         plt.ylabel("Error metrics")
-        #plt.title("Assignment errors")
         plt.legend()
         plt.grid(True)
         plt.tight_layout()
         plt.show()
         
-        os.makedirs("data_noise", exist_ok=True)
+        os.makedirs("data/data_noise", exist_ok=True)
         left = len(self.x)
         right = len(self.y)
         left_0 = len(self.x[0])
         right_0 = len(self.y[0])
-        file = f"data_noise/{method}_{left}_{left_0}_{right}_{right_0}_HOT.csv"
+        now = datetime.now()
+        timestamp = now.strftime("%y%m%d%H%M")  # Format: aajjmmhhmm
+        file = (f"{timestamp}_{method}_{left}_{left_0}" +
+                f"_{right}_{right_0}_HOT.csv")
         
         with open(file, mode="w", newline="") as f:
             writer = csv.writer(f)

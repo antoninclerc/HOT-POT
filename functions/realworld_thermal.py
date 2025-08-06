@@ -19,7 +19,7 @@ from scipy.linalg import svd
 from scipy.spatial.distance import cdist
 import ot
 
-from utils import EpipolarDistance, Points_Tools, LineDistance
+from .utils import EpipolarDistance, Points_Tools, LineDistance
 
 
 class ThermalMappingDataset:

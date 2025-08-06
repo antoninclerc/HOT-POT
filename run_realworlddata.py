@@ -1,11 +1,10 @@
 """
 Results for Section...
 """
-
-from realworld_thermal import ThermalMappingDataset
+from functions.realworld_thermal import ThermalMappingDataset
 
 # Loading Real world Dataset
-folder = "thermal_mapping_007"
+folder = "data/thermal_mapping_007"
 dataset = ThermalMappingDataset(folder)
 dataset.load_data()
 

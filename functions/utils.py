@@ -220,7 +220,7 @@ class Points_Tools:
         filename : str
             The CSV filename located in the 'data_noise/' directory.
         """
-        path = os.path.join("data_noise", filename)
+        path = os.path.join("data/data_noise", filename)
     
         if not os.path.exists(path):
             raise FileNotFoundError(f"File '{path}' does not exist.")
@@ -268,7 +268,7 @@ class Points_Tools:
         -------
         None
         """
-        filepath = os.path.join("data_noise", filename)
+        filepath = os.path.join("data/data_noise", filename)
         if not os.path.exists(filepath):
             raise FileNotFoundError(f"File '{filepath}' not found.")
     

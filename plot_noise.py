@@ -3,7 +3,7 @@ Plot the UOT and HOT whrn Noise is added on data
 for differents cost and landmarks
 """
 
-from utils import Points_Tools
+from functions.utils import Points_Tools
 
 # HOT
 # Corrected distance between lines

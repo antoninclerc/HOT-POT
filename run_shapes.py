@@ -2,8 +2,8 @@
 Results for the section ...
 """
 
-from geometric_shapes import GeomShapes
-from utils import Points_Tools
+from functions.geometric_shapes import GeomShapes
+from functions.utils import Points_Tools
 
 import numpy as np
 
