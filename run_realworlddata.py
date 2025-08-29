@@ -15,11 +15,14 @@ dataset.compute_fundamental_and_plot_epipolar_RGB()
 print("\nComputation of the Figs")
 dataset.plot_3D_RGB()
 
-print("\nComputation of the Figs")
-dataset.compute_thermal_projection(mode='dense')
-dataset.compute_thermal_projection(mode='sparse')
-dataset.compute_thermal_projection(mode='tfw')
+z_min = 1550.
+z_max = 1750.
 
 print("\nComputation of the Figs")
-dataset.plot_thermal_matching_performance('dense')
-dataset.plot_thermal_matching_performance('sparse')
+dataset.compute_thermal_projection(mode='dense',  z_min=z_min, z_max=z_max)
+dataset.compute_thermal_projection(mode='sparse', z_min=z_min, z_max=z_max)
+dataset.compute_thermal_projection(mode='tfw',    z_min=z_min, z_max=z_max)
+
+print("\nComputation of the Figs")
+dataset.plot_thermal_matching_performance(mode='dense',  z_min=z_min, z_max=z_max)
+dataset.plot_thermal_matching_performance(mode='sparse', z_min=z_min, z_max=z_max)

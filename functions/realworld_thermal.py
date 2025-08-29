@@ -18,6 +18,7 @@ import matplotlib.image as mpimg
 from scipy.linalg import svd
 from scipy.spatial.distance import cdist
 import ot
+import sklearn.cluster
 
 from .utils import EpipolarDistance, Points_Tools, LineDistance
 
@@ -38,7 +39,7 @@ class ThermalMappingDataset:
 
 
 
-    def load_data(self):
+    def load_data(self, clusters = None, clustering_algorithm='agglomerative'):
         """
         Load and undistort camera and thermal landmarks from files.
     
@@ -85,6 +86,24 @@ class ThermalMappingDataset:
             self.dist_right,
             P=self.K_right
         ).reshape(-1, 2)
+        
+        
+        if clusters is not None:
+          if clustering_algorithm=='kmeans':
+            kmeans = sklearn.cluster.KMeans(n_clusters=clusters, init='k-means++')
+            kmeans.fit(self.landmarks_left)
+            cluster_centers = kmeans.cluster_centers_
+          else:
+            ac = sklearn.cluster.AgglomerativeClustering(n_clusters=clusters)
+            ac.fit(self.landmarks_left)
+            labels = ac.labels_
+            cluster_centers = np.array([self.landmarks_left[labels == i].mean(axis=0) for i in np.unique(labels) if i != -1])
+          # Find closest points in dataset
+          distances = np.linalg.norm(self.landmarks_left[:, np.newaxis] - cluster_centers, axis=2)
+          closest_points_index = np.argmin(distances, axis=0)
+          self.landmarks_left  = self.landmarks_left[closest_points_index]
+          self.landmarks_right = self.landmarks_right[closest_points_index]
+        
 
         thermal_path = os.path.join(self.folder_path, 'thermal_landmarks.mat')
         ther = scipy.io.loadmat(thermal_path)
@@ -175,7 +194,7 @@ class ThermalMappingDataset:
                 plt.savefig(os.path.join(output_dir, fname), dpi=300)
                 plt.close()
             else:
-                plt.show()
+                plt.show(block=False)
 
         plot_with_options(x_left, y_left, 'red', 'Left', 'left.png')
         plot_with_options(x_right, y_right, 'blue', 'Right', 'right.png')
@@ -209,7 +228,7 @@ class ThermalMappingDataset:
                 plt.savefig(os.path.join(output_dir, fname), dpi=300)
                 plt.close()
             else:
-                plt.show()
+                plt.show(block=False)
 
         plot_thermal(x_dense, y_dense, 'blue', 'Thermal - full',
                      'thermal_dense.png')
@@ -230,7 +249,7 @@ class ThermalMappingDataset:
                 plt.savefig(os.path.join(output_dir, fname), dpi=300)
                 plt.close()
             else:
-                plt.show()
+                plt.show(block=False)
 
         # Overlay stereo landmarks
         overlay_on_image(
@@ -271,7 +290,7 @@ class ThermalMappingDataset:
                         dpi=300)
             plt.close()
         else:
-            plt.show()
+            plt.show(block=False)
 
         
         
@@ -318,7 +337,7 @@ class ThermalMappingDataset:
         )
         plt.axis('equal')
         plt.legend()
-        plt.show()
+        plt.show(block=False)
 
         
     def _reconstruct_3d_from_ot_plan(self,
@@ -397,7 +416,7 @@ class ThermalMappingDataset:
     
         if plot:
             # Step 3: 3D Plot
-            plt.ion()
+            #plt.ion()
             fig = plt.figure(figsize=(10, 10))
             ax = fig.add_subplot(111, projection='3d')
             ax.scatter(points_3d[:, 0], points_3d[:, 2], points_3d[:, 1], 
@@ -409,7 +428,7 @@ class ThermalMappingDataset:
             ax.view_init(elev=elev, azim=azim)
             if equal:
                 ax.set_box_aspect([1, 1, 1])  # Equal aspect ratio
-            plt.show()
+            plt.show(block=False)
     
         return points_3d
 
@@ -493,10 +512,10 @@ class ThermalMappingDataset:
         plt.legend()
         plt.grid(True)
         plt.tight_layout()
-        plt.show()
+        plt.show(block=False)
 
         
-    def compute_thermal_projection(self, 
+    def compute_thermal_projection(self, z_min=1550., z_max=1750.,
         mode: str = 'dense'
     ):
         """
@@ -549,7 +568,7 @@ class ThermalMappingDataset:
             self.K_left, self.K_thermal,
             self.R_left, self.R_thermal,
             self.t_left, self.t_thermal,
-            z_min=1550., z_max=1750., lamb_penal=1000.
+            z_min=z_min, z_max=z_max, lamb_penal=1000.
         )
     
         # Compute partial Wasserstein transport plan
@@ -614,9 +633,9 @@ class ThermalMappingDataset:
         plt.axis('off')
         plt.title(f'Projection and matching: {mode}. {n_match}'
                   'matches are plotted.')
-        plt.show()
+        plt.show(block=False)
         
-    def plot_thermal_matching_performance(self, 
+    def plot_thermal_matching_performance(self,  z_min=1550., z_max=1750.,
         mode: str = 'dense'
     ):
         """
@@ -662,7 +681,7 @@ class ThermalMappingDataset:
             self.K_left, self.K_thermal,
             self.R_left, self.R_thermal,
             self.t_left, self.t_thermal,
-            z_min=1550., z_max=1750., lamb_penal=1000.
+            z_min=z_min, z_max=z_max, lamb_penal=1000.
         )
     
         RT_ther = Points_Tools.matrix_rot_t(self.R_thermal, self.t_thermal)
