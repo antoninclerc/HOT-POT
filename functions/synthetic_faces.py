@@ -145,7 +145,7 @@ class SynthFaces:
         print('\nSubsampled, left', self.sub2d_l_b.shape)
         print('Subsampled, right', self.sub2d_r_b.shape)
     
-    def plot_data(self):
+    def plot_data(self, plot_per_face=False):
         """
         Plots 3D ground truth landmarks for each face.
         
@@ -206,23 +206,24 @@ class SynthFaces:
         plt.show()
         
         # === 1 plot per face ===
-        for face in range(self.nb_faces):
-            plt.figure(figsize=(6, 6))
-            plt.plot(self.orig2d_l_face[face, :, 0],
-                     self.orig2d_l_face[face, :, 1],
-                     'ro', label='Left Full Data')
-            plt.plot(self.orig2d_r_face[face, :, 0],
-                     self.orig2d_r_face[face, :, 1],
-                     'bo', label='Right Full Data')
-            plt.plot(self.sub2d_l_face[face, :, 0],
-                     self.sub2d_l_face[face, :, 1],
-                     'k+', markersize=10, label='Subsampled')
-            plt.plot(self.sub2d_r_face[face, :, 0],
-                     self.sub2d_r_face[face, :, 1],
-                     'k+', markersize=10)
-            plt.axis("equal")
-            plt.legend()
-            plt.show()
+        if plot_per_face:
+            for face in range(self.nb_faces):
+                plt.figure(figsize=(6, 6))
+                plt.plot(self.orig2d_l_face[face, :, 0],
+                         self.orig2d_l_face[face, :, 1],
+                         'ro', label='Left Full Data')
+                plt.plot(self.orig2d_r_face[face, :, 0],
+                         self.orig2d_r_face[face, :, 1],
+                         'bo', label='Right Full Data')
+                plt.plot(self.sub2d_l_face[face, :, 0],
+                         self.sub2d_l_face[face, :, 1],
+                         'k+', markersize=10, label='Subsampled')
+                plt.plot(self.sub2d_r_face[face, :, 0],
+                         self.sub2d_r_face[face, :, 1],
+                         'k+', markersize=10)
+                plt.axis("equal")
+                plt.legend()
+                plt.show()
         
         # === Caméra gauche ===
         plt.figure(figsize=(10, 10))
@@ -473,10 +474,12 @@ class SynthFaces:
         
         if error:
             nb_error = sum(1 for i in range(N) if G[i, i] == 0)
-            print("OT matching - EMD algorithm")
-            print(f"\nDistance : {method} with {data} Landmarks :")
+            print("\nOT matching - EMD algorithm")
+            print(f"Distance : {method} with {data} Landmarks")
             print(f"Number of errors : {nb_error}")
             print(f"Error rate = {nb_error / N:.2f}")
+            CG = C*G
+            print(f"Cost = {np.sum(CG):.4g}")
     
         return G
 
@@ -582,10 +585,12 @@ class SynthFaces:
     
         if error:
             nb_error = sum(1 for i in range(mini) if G[i, i] == 0)
-            print("Naive matching")
-            print(f"\nDistance : {method} with {data} Landmarks :")
+            print("\nNaive matching")
+            print(f"Distance : {method} with {data} Landmarks")
             print(f"Number of errors : {nb_error}")
             print(f"Error rate = {nb_error / mini:.2f}")
+            CG = C*G
+            print(f"Cost = {np.sum(CG):.4g}")
     
         return G
 
