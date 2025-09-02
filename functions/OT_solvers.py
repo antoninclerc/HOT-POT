@@ -780,7 +780,7 @@ class HOT:
             im = plt.imshow(C_cost, cmap="viridis")
             for i in range(C_cost.shape[0]):
                 for j in range(C_cost.shape[1]):
-                    plt.text(j, i, str(round(C_cost[i, j], 6)), ha="center", va="center", color="w")
+                    plt.text(j, i, str(round(C_cost[i, j], 3)), ha="center", va="center", color="w")
             plt.colorbar(im)
             plt.xticks([])
             plt.yticks([])
@@ -797,7 +797,7 @@ class HOT:
             im = plt.imshow(Pi_global, cmap="viridis_r")
             for i in range(Pi_global.shape[0]):
                 for j in range(Pi_global.shape[1]):
-                    plt.text(j, i, str(round(Pi_global[i, j], 6)), ha="center", va="center", color="w")
+                    plt.text(j, i, str(round(Pi_global[i, j], 3)), ha="center", va="center", color="w")
             plt.colorbar(im)
             plt.xticks([])
             plt.yticks([])
@@ -903,7 +903,8 @@ class HOT:
         """
         best_err = None
         best_params = None
-    
+        nb_runs = 0
+        total_runs = len(lamb_pts_values) ** 2 * len(lamb_obj_values) ** 2
         for lamb1_pts in lamb_pts_values:
             for lamb2_pts in lamb_pts_values:
                 for lamb1_obj in lamb_obj_values:
@@ -916,5 +917,7 @@ class HOT:
                             best_err = err
                             best_params = ((lamb1_pts, lamb2_pts), 
                                            (lamb1_obj, lamb2_obj))
-    
+                            nb_runs += 1
+                            print(f"Trial {nb_runs}/{total_runs}", end="\r")
+
         return best_params

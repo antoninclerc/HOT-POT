@@ -15,7 +15,7 @@ synth_faces.load_data()
 
 print("\nComputation of the Figs")
 synth_faces.plot_data()
-"""
+
 print("\nComputation of the One-To-One Matching for the different costs - see Tab")
 synth_faces.compute_OT('dense', method='SymmetricEpipolar', plot=False, error=True)
 synth_faces.compute_OT('sub', method='SymmetricEpipolar', plot=True, error=True)
@@ -33,11 +33,9 @@ print("\nComputation of the stability of the UOT under increasing Noise for the 
 alpha_values = np.logspace(-5, 1, 10)
 reg_values = np.logspace(-5, 1, 10)
 
-
 synth_faces.noisy_UOT(left_type='sub', right_type='sub', method='SymmetricEpipolar', reg=None, n_repeat=10, alpha_values=alpha_values, reg1_values=reg_values, reg2_values=reg_values)
-
 synth_faces.noisy_UOT(left_type='dense', right_type='dense', method='SymmetricEpipolar', reg=None, n_repeat=10, alpha_values=alpha_values, reg1_values=reg_values, reg2_values=reg_values)
-"""
+
 ### Loading of the Synthetique Faces Dataset
 benchmark_path = 'data/face_example/benchmark.mat'
 groundtruth_path = 'data/face_example/ground_truth.mat'
