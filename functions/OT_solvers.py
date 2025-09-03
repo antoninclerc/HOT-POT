@@ -384,7 +384,8 @@ class Noisy:
         points_r : list
             Right face groups (point indices).
         method : str
-            Cost computation method: 'Epipolar', 'Line', or 'CorrectedLine'.
+            Cost computation method: 'Epipolar', 'Line', 
+            'SymmetricEpipolar', or 'CorrectedLine'.
         eta : float
             Threshold parameter for UOT face matching.
         p_value_threshold : float
@@ -437,9 +438,11 @@ class Noisy:
                         self.R_1, self.R_2, 
                         self.t_1, self.t_2
                     )
+                elif self.method == 'SymmetricEpipolar':
+                    C = EpipolarDistance.cost_matrix_sym(x_n, y_n, self.F)
                 else:
                     raise ValueError("Method must be 'Epipolar', "
-                                     "'Line' or 'CorrectedLine'")
+                                     "'Line', 'SymmetricEpipolar' or 'CorrectedLine'")
 
                 uot_faces = UOT(
                     faces_l=points_l,
@@ -624,7 +627,7 @@ class Noisy:
                           self.R_1, self.R_2, 
                           self.t_1, self.t_2)
                 _, _, err = hot.HOT(method, lamb_pts, lamb_obj, 
-                                    lamb_pts_values, lamb_obj_values, solution)
+                                    lamb_pts_values, lamb_obj_values, solution, graphe=False)
                 errs.append(err)
                 
     
@@ -714,6 +717,7 @@ class HOT:
         method: str,
         lamb_pts: float,
         lamb_obj: float,
+        graphe: bool = False,
     ):
         """
         Perform one iteration of the HOT matching algorithm between point sets.
@@ -722,11 +726,13 @@ class HOT:
         ----------
         method : str
             Cost matrix computation method ('CorrectedLine', 
-            'Epipolar', 'Line').
+            'Epipolar', 'Line' or 'SymmetricEpipolar').
         lamb_pts : float
             Regularization parameter for point-wise unbalanced OT.
         lamb_obj : float
             Regularization parameter for object-wise unbalanced OT.
+        graphe : bool
+            Whether to plot the graph of the cost matrix and optimal plan.
 
         Returns
         -------
@@ -760,18 +766,43 @@ class HOT:
                         pts_1, pts_2, self.K_1, self.K_2, 
                         self.R_1, self.R_2, self.t_1, self.t_2
                     )
+                elif method == 'SymmetricEpipolar':
+                    C = EpipolarDistance.cost_matrix_sym(pts_1, pts_2, self.F)
                 else:
                     raise ValueError(f"Unknown cost matrix method: {method}")
 
                 Pi = ot.unbalanced.mm_unbalanced(weights_1, weights_2, 
                                                  C, lamb_pts, div='kl')
                 C_cost[i, j] = np.sum(Pi * C)
-
+        
+        if graphe:
+            plt.figure(figsize=(10, 10))
+            im = plt.imshow(C_cost, cmap="viridis")
+            for i in range(C_cost.shape[0]):
+                for j in range(C_cost.shape[1]):
+                    plt.text(j, i, str(round(C_cost[i, j], 3)), ha="center", va="center", color="w")
+            plt.colorbar(im)
+            plt.xticks([])
+            plt.yticks([])
+            plt.show()
+        
         weights_sets_1 = np.ones(n_1) / max(n_1, n_2)
         weights_sets_2 = np.ones(n_2) / max(n_1, n_2)
 
         Pi_global = ot.unbalanced.mm_unbalanced(weights_sets_1, weights_sets_2, 
                                                 C_cost, lamb_obj, div='kl')
+        
+        if graphe:
+            plt.figure(figsize=(10, 10))
+            im = plt.imshow(Pi_global, cmap="viridis_r")
+            for i in range(Pi_global.shape[0]):
+                for j in range(Pi_global.shape[1]):
+                    plt.text(j, i, str(round(Pi_global[i, j], 3)), ha="center", va="center", color="w")
+            plt.colorbar(im)
+            plt.xticks([])
+            plt.yticks([])
+            plt.show()
+
         return Pi_global
 
     def HOT(
@@ -782,6 +813,7 @@ class HOT:
         lamb_pts_values: np.ndarray = np.logspace(-5, 2, 10),
         lamb_obj_values: np.ndarray = np.logspace(-5, 2, 10),
         solution: np.ndarray = None,
+        graphe: bool = True
     ):
         """
         Compute the HOT matching matrix with optional parameter tuning.
@@ -805,6 +837,8 @@ class HOT:
             Candidate values for lamb_obj in grid search.
         solution : np.ndarray or None
             Ground-truth permutation matrix for error calculation.
+        graphe : bool
+            Whether to plot the cost matrix.
 
         Returns
         -------
@@ -817,7 +851,7 @@ class HOT:
             if solution is provided, else None.
         """
         if lamb_pts is not None and lamb_obj is not None:
-            Pi = self._iter_HOT(method, lamb_pts, lamb_obj)
+            Pi = self._iter_HOT(method, lamb_pts, lamb_obj, graphe=graphe)
             Pi = Points_Tools.perm_matrix(Pi)
             if solution is not None:
                 err = np.linalg.norm(Pi - solution)
@@ -828,7 +862,8 @@ class HOT:
             lamb_pts, lamb_obj = self._grid_search_HOT(method, solution, 
                                                        lamb_pts_values, 
                                                        lamb_obj_values)
-            Pi = self._iter_HOT(method, lamb_pts, lamb_obj)
+            
+            Pi = self._iter_HOT(method, lamb_pts, lamb_obj, graphe=graphe)
             Pi = Points_Tools.perm_matrix(Pi)
             err = np.linalg.norm(Pi - solution)
             return Pi, (lamb_pts, lamb_obj), err
@@ -868,7 +903,8 @@ class HOT:
         """
         best_err = None
         best_params = None
-    
+        nb_runs = 0
+        total_runs = len(lamb_pts_values) ** 2 * len(lamb_obj_values) ** 2
         for lamb1_pts in lamb_pts_values:
             for lamb2_pts in lamb_pts_values:
                 for lamb1_obj in lamb_obj_values:
@@ -881,5 +917,7 @@ class HOT:
                             best_err = err
                             best_params = ((lamb1_pts, lamb2_pts), 
                                            (lamb1_obj, lamb2_obj))
-    
+                            nb_runs += 1
+                            print(f"Trial {nb_runs}/{total_runs}", end="\r")
+
         return best_params

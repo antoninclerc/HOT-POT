@@ -394,6 +394,36 @@ class EpipolarDistance:
         denom = np.linalg.norm(L[:, :2], axis=1).reshape(-1, 1)
         C = num / denom
         return C
+    
+    @staticmethod
+    def cost_matrix_sym(
+        x: np.ndarray, 
+        y: np.ndarray, 
+        F: np.ndarray
+    ):
+        """
+        Compute a symmetric epipolar cost matrix between two sets of points.
+
+        Parameters
+        ----------
+        x : np.ndarray
+            Points from the first image, shape (N, 3) in homogeneous 
+            coordinates.
+        y : np.ndarray
+            Points from the second image, shape (M, 3) in homogeneous 
+            coordinates.
+        F : np.ndarray
+            Fundamental matrix, shape (3, 3).
+
+        Returns
+        -------
+        np.ndarray
+            Symmetric cost matrix of shape (N, M).
+        """
+        C_xy = EpipolarDistance.cost_matrix(x, y, F)
+        C_yx = EpipolarDistance.cost_matrix(y, x, F.T)
+        C = 0.5 * (C_xy + C_yx.T)
+        return C
 
     @staticmethod
     def generate_F(

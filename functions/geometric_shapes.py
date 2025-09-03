@@ -474,8 +474,9 @@ class GeomShapes:
         -------
         method : str, default='Epipolar'
             Type of geometric distance used for matching. 
-            Options include 'Epipolar', 'Line', or 'CorrectedLine'.
-        
+            Options include 'Epipolar', 'Line', 'SymmetricEpipolar', 
+            or 'CorrectedLine'.
+
         lamb_pts : tuple or None, default=None
             Tuple of regularization parameters for the pointwise term. 
             If None, grid search is performed over `lamb_pts_values`.

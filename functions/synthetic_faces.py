@@ -315,7 +315,8 @@ class SynthFaces:
         - method (str): Cost computation method. Must be one of:
             - 'Epipolar': based on epipolar geometry,
             - 'Line': based on 3D backprojection line distances,
-            - 'CorrectedLine': same as 'Line' but with reprojection correction.
+            - 'CorrectedLine': same as 'Line' but with reprojection correction,
+            - 'SymmetricEpipolar': symmetric epipolar distance.
     
         Returns:
         - x (np.ndarray): Homogeneous 2D points from the 
@@ -352,6 +353,8 @@ class SynthFaces:
                 x, y, self.K_b, self.K_b, self.R_left_b, self.R_right_b,
                 self.t_left_b, self.t_right_b
             )
+        elif method == 'SymmetricEpipolar':
+            C = EpipolarDistance.cost_matrix_sym(x, y, self.F)
         else:
             raise ValueError(
             "Argument 'method' must be 'Epipolar', 'Line' or 'CorrectedLine'")
@@ -377,7 +380,8 @@ class SynthFaces:
             Accepted values are:
             - 'Epipolar': uses the fundamental matrix,
             - 'Line': based on 3D line distances,
-            - 'CorrectedLine': line distances with reprojection correction.
+            - 'CorrectedLine': line distances with reprojection correction,
+            - 'SymmetricEpipolar': symmetric epipolar distance.
     
         Returns:
         - x (np.ndarray): Left 2D points in homogeneous coordinates, 
@@ -422,6 +426,8 @@ class SynthFaces:
                 self.R_left_b, self.R_right_b,
                 self.t_left_b, self.t_right_b
             )
+        elif method == 'SymmetricEpipolar':
+            C = EpipolarDistance.cost_matrix_sym(x, y, self.F)
         else:
             raise ValueError(
             "Argument 'method' must be 'Epipolar', 'Line' or 'CorrectedLine'")
@@ -442,7 +448,8 @@ class SynthFaces:
             'sub' for subsampled points (default),
             'dense' for dense/original points.
         - method (str, optional): Method to compute the cost matrix.
-            Options are 'Epipolar' (default), 'Line', or 'CorrectedLine'.
+            Options are 'Epipolar' (default), 'Line', 'SymmetricEpipolar',
+            or 'CorrectedLine'.
         - plot (bool, optional): If True, plots the cost matrix and 
             transport plan. Default is False.
         - error (bool, optional): If True, prints the number 
@@ -463,17 +470,24 @@ class SynthFaces:
             plt.figure(figsize=(10, 10))
             plt.imshow(C, cmap='plasma', norm=LogNorm())
             #plt.title('Cost matrix')
-            plt.colorbar(fraction=0.04, pad=0.02)
+            cbar = plt.colorbar(fraction=0.04, pad=0.02)
+            cbar.ax.tick_params(labelsize=16)
+            plt.xticks(size=16)
+            plt.yticks(size=16)
             plt.show()
             
             plt.figure(figsize=(10, 10))
             plt.imshow(G, cmap='plasma_r')
             #plt.title('Optimal transport plan')
-            plt.colorbar(fraction=0.04, pad=0.02)
+            cbar = plt.colorbar(fraction=0.04, pad=0.02)
+            cbar.ax.tick_params(labelsize=16)
+            plt.xticks(size=16)
+            plt.yticks(size=16)
             plt.show()
         
         if error:
             nb_error = sum(1 for i in range(N) if G[i, i] == 0)
+
             print("\nOT matching - EMD algorithm")
             print(f"Distance : {method} with {data} Landmarks")
             print(f"Number of errors : {nb_error}")
@@ -494,8 +508,9 @@ class SynthFaces:
         Inputs:
         - data (str, optional): Dataset type, 'sub' (default) or 'dense'.
         - method (str, optional): Cost calculation method. Options:
-          'Epipolar' (default), 'Line', or 'CorrectedLine'.
-    
+          'Epipolar' (default), 'Line', 'SymmetricEpipolar',
+          or 'CorrectedLine'.
+
         This function plots the cost matrix and transport plan for each face,
         and prints the number and rate of errors.
         """
@@ -544,7 +559,8 @@ class SynthFaces:
         Inputs:
         - data (str, optional): Dataset type, 'sub' (default) or 'dense'.
         - method (str, optional): Cost calculation method. Options:
-          'Epipolar' (default), 'Line', or 'CorrectedLine'.
+          'Epipolar' (default), 'Line', 'SymmetricEpipolar',
+          or 'CorrectedLine'.
         - plot (bool, optional): Whether to plot the cost matrix 
             and matching plan. Default is False.
         - error (bool, optional): Whether to print error count and rate. 
@@ -585,6 +601,7 @@ class SynthFaces:
     
         if error:
             nb_error = sum(1 for i in range(mini) if G[i, i] == 0)
+
             print("\nNaive matching")
             print(f"Distance : {method} with {data} Landmarks")
             print(f"Number of errors : {nb_error}")
@@ -924,7 +941,7 @@ class SynthFaces:
         - left_type (str): Type of left points ('sub' or 'dense').
         - right_type (str): Type of right points ('sub' or 'dense').
         - method (str): Cost computation method 
-            ('Epipolar', 'Line', or 'CorrectedLine').
+            ('Epipolar', 'Line', 'SymmetricEpipolar', or 'CorrectedLine').
         - reg (tuple): Regularization parameter. 
             If None, grid search is performed.
         - reg1_values (np.ndarray): Grid search values for first 
@@ -1000,6 +1017,8 @@ class SynthFaces:
                                             self.K_b, self.K_b,
                                             self.R_left_b, self.R_right_b,
                                             self.t_left_b, self.t_right_b)
+        elif method == 'SymmetricEpipolar':
+            C = EpipolarDistance.cost_matrix_sym(points_l, points_r, self.F)
         else:
             raise ValueError("Method must be 'Epipolar', "
                              "'Line' or 'CorrectedLine'")
@@ -1149,7 +1168,12 @@ class SynthFaces:
                                 self.R_left_b, self.R_right_b,
                                 self.t_left_b, self.t_right_b,
                                 label="Subsampled")
-    
+
+        self._timed_cost_matrix("Symmetric Epipolar Distance",
+                                EpipolarDistance.cost_matrix_sym,
+                                points_l, points_r, self.F,
+                                label="Subsampled")
+
         # --- Full data ---
         points_l = Points_Tools.add_1_to_points(self.orig2d_l_b)
         points_r = Points_Tools.add_1_to_points(self.orig2d_r_b)
@@ -1174,10 +1198,15 @@ class SynthFaces:
                                 self.R_left_b, self.R_right_b,
                                 self.t_left_b, self.t_right_b,
                                 label="Full")
+        
+        self._timed_cost_matrix("Symmetric Epipolar Distance",
+                                EpipolarDistance.cost_matrix_sym,
+                                points_l, points_r, self.F,
+                                label="Full")
     
         # --- Optimal Transport ---
         for mode in ['dense', 'sub']:
-            for method in ['Epipolar', 'Line', 'CorrectedLine']:
+            for method in ['Epipolar', 'Line', 'SymmetricEpipolar', 'CorrectedLine']:
                 label = f"{mode.capitalize()} - {method}"
                 self._timed_method_generic("compute_OT", 
                                            self.compute_OT, mode, 
@@ -1185,7 +1214,7 @@ class SynthFaces:
     
         # --- Naive Matching ---
         for mode in ['dense', 'sub']:
-            for method in ['Epipolar', 'Line', 'CorrectedLine']:
+            for method in ['Epipolar', 'Line', 'SymmetricEpipolar', 'CorrectedLine']:
                 label = f"{mode.capitalize()} - {method}"
                 self._timed_method_generic("naive_matching", 
                                            self.naive_matching, 
@@ -1212,7 +1241,17 @@ class SynthFaces:
                                    'dense', 'sub', 'Epipolar',
                                    1e-5, 1e-3, 
                                    label="Dense → Sub - Epipolar")
-    
+
+        self._timed_method_generic("solve_uot", self.solve_uot,
+                                   'sub', 'dense', 'SymmetricEpipolar',
+                                   1e-5, 5e-5,
+                                   label="Sub → Dense - SymmetricEpipolar")
+
+        self._timed_method_generic("solve_uot", self.solve_uot,
+                                   'dense', 'sub', 'SymmetricEpipolar',
+                                   1e-5, 5e-5,
+                                   label="Dense → Sub - SymmetricEpipolar")
+
         self._timed_method_generic("solve_uot", self.solve_uot,
                                    'sub', 'dense', 'CorrectedLine',
                                    1e-5, 5e-5, 
@@ -1223,7 +1262,7 @@ class SynthFaces:
                                    2e-2, 5e-5,
                                    label="Dense → Sub - CorrectedLine")
         # --- HOT ---
-        for method in ['Epipolar', 'Line', 'CorrectedLine']:
+        for method in ['Epipolar', 'Line', 'SymmetricEpipolar', 'CorrectedLine']:
             for left_type, right_type, lamb_pts in [
                 ('sub', 'sub', (10, 10)),
                 ('dense', 'dense', (10, 10)),
@@ -1235,6 +1274,6 @@ class SynthFaces:
                 self._timed_method_generic("compute_HOT_faces", 
                                            self.compute_HOT_faces,
                                            left_type, right_type, method, 
-                                           np.eye(4), lamb_pts, (2, 2),
+                                           np.eye(4), lamb_pts, (2, 2), None, None, 
+                                           False,
                                            label=label)
-   
