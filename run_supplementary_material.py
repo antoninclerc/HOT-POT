@@ -22,8 +22,8 @@ reg_values = np.logspace(-5, 1, 10)
 
 
 print("\nComputation for the Epipolar Distance - see Fig. ...")
-synth_faces.noisy_UOT(left_type='sub', right_type='sub', method='Epipolar', reg=None, n_repeat=10, alpha_values=alpha_values, reg1_values=reg_values, reg2_values=reg_values)
-synth_faces.noisy_UOT(left_type='dense', right_type='dense', method='Epipolar', reg=None, n_repeat=10, alpha_values=alpha_values, reg1_values=reg_values, reg2_values=reg_values)
+synth_faces.noisy_UOT(left_type='sub', right_type='sub', method='SymmetricEpipolar', reg=None, n_repeat=10, alpha_values=alpha_values, reg1_values=reg_values, reg2_values=reg_values)
+synth_faces.noisy_UOT(left_type='dense', right_type='dense', method='SymmetricEpipolar', reg=None, n_repeat=10, alpha_values=alpha_values, reg1_values=reg_values, reg2_values=reg_values)
 
 print("\nComputation for the Distance between Lines - see Fig. ...")
 synth_faces.noisy_UOT(left_type='sub', right_type='sub', method='Line', reg=None, n_repeat=10, alpha_values=alpha_values, reg1_values=reg_values, reg2_values=reg_values)
@@ -65,8 +65,8 @@ print("\nComputation of the stability of the HOT under increasing Noise")
 reg_values = np.logspace(-5, 1, 10)
 
 print("\nComputation for the Epipolar Distance - see Fig. ...")
-synth_faces.compute_noisy_HOT(left_type='sub', right_type='sub', method='Epipolar', solution= np.eye(4), lamb_pts=None, lamb_obj=None, lamb_pts_values=reg_values, lamb_obj_values=reg_values, alpha_values=reg_values, n_repeat=10)
-synth_faces.compute_noisy_HOT(left_type='dense', right_type='dense', method='Epipolar', solution= np.eye(4), lamb_pts=None, lamb_obj=None, lamb_pts_values=reg_values, lamb_obj_values=reg_values, alpha_values=reg_values, n_repeat=10)
+synth_faces.compute_noisy_HOT(left_type='sub', right_type='sub', method='SymmetricEpipolar', solution= np.eye(4), lamb_pts=None, lamb_obj=None, lamb_pts_values=reg_values, lamb_obj_values=reg_values, alpha_values=reg_values, n_repeat=10)
+synth_faces.compute_noisy_HOT(left_type='dense', right_type='dense', method='SymmetricEpipolar', solution= np.eye(4), lamb_pts=None, lamb_obj=None, lamb_pts_values=reg_values, lamb_obj_values=reg_values, alpha_values=reg_values, n_repeat=10)
 
 print("\nComputation for the Distance between Lines - see Fig. ...")
 synth_faces.compute_noisy_HOT(left_type='sub', right_type='sub', method='Line', solution= np.eye(4), lamb_pts=None, lamb_obj=None, lamb_pts_values=reg_values, lamb_obj_values=reg_values, alpha_values=reg_values, n_repeat=10)
@@ -108,7 +108,7 @@ for n_left in ns_left:
         )
 
         Pi, lamb, err = Shapes.HOT_Shapes(
-            method="Epipolar",
+            method="SymmetricEpipolar",
             solution=np.eye(n_shapes),
             lamb_pts=10,
             lamb_obj=10,
@@ -139,7 +139,7 @@ for n_left in ns_left:
         )
 
         Pi, lamb, err = Shapes.HOT_Shapes(
-            method="Epipolar",
+            method="SymmetricEpipolar",
             solution=np.eye(n_shapes),
             lamb_pts=10,
             lamb_obj=10,

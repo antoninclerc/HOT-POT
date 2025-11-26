@@ -1,4 +1,4 @@
-from realworld_thermal import ThermalMappingDataset
+from functions.realworld_thermal import ThermalMappingDataset
 import os
 
 

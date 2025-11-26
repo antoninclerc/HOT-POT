@@ -1,7 +1,7 @@
 """
 realworld_thermal.py
 
-This module defines the ThermalMappingDataset class, which provides tools 
+This module defines the ThermalMappingDataset class, which provides tools
 for loading, processing, and projecting real world dataset used in 
 optimal transport experiments.
 
@@ -39,7 +39,7 @@ class ThermalMappingDataset:
 
 
 
-    def load_data(self, clusters = None, clustering_algorithm='agglomerative'):
+    def load_data(self, clusters=None, clustering_algorithm='agglomerative'):
         """
         Load and undistort camera and thermal landmarks from files.
     
@@ -47,8 +47,13 @@ class ThermalMappingDataset:
         as well as landmarks from RGB and thermal images. Landmarks are 
         undistorted using the provided calibration data.
     
-        Returns
-        -------
+        Inputs:
+        - clusters (int or None): Whether clustering should be applied to reduce the
+            number of landmarks (default: None, no clustering).
+        - clustering_algorithm (str): Clustering algorithm to use if clustering
+            is applied (default: 'agglomerative').
+        
+        Returns:
         None
         """
         calibration_path = os.path.join(self.folder_path, 'calibration.mat')
@@ -87,23 +92,29 @@ class ThermalMappingDataset:
             P=self.K_right
         ).reshape(-1, 2)
         
-        
         if clusters is not None:
-          if clustering_algorithm=='kmeans':
-            kmeans = sklearn.cluster.KMeans(n_clusters=clusters, init='k-means++')
-            kmeans.fit(self.landmarks_left)
-            cluster_centers = kmeans.cluster_centers_
-          else:
-            ac = sklearn.cluster.AgglomerativeClustering(n_clusters=clusters)
-            ac.fit(self.landmarks_left)
-            labels = ac.labels_
-            cluster_centers = np.array([self.landmarks_left[labels == i].mean(axis=0) for i in np.unique(labels) if i != -1])
-          # Find closest points in dataset
-          distances = np.linalg.norm(self.landmarks_left[:, np.newaxis] - cluster_centers, axis=2)
-          closest_points_index = np.argmin(distances, axis=0)
-          self.landmarks_left  = self.landmarks_left[closest_points_index]
-          self.landmarks_right = self.landmarks_right[closest_points_index]
-        
+            if clustering_algorithm == 'kmeans':
+                kmeans = sklearn.cluster.KMeans(n_clusters=clusters, 
+                                                init='k-means++')
+                kmeans.fit(self.landmarks_left)
+                cluster_centers = kmeans.cluster_centers_
+            else:
+                ac = sklearn.cluster.AgglomerativeClustering(n_clusters=
+                                                             clusters)
+                ac.fit(self.landmarks_left)
+                labels = ac.labels_
+                cluster_centers = np.array([
+                    self.landmarks_left[labels == i].mean(axis=0)
+                    for i in np.unique(labels)
+                    if i != -1
+                ])
+            # Find closest points in dataset
+            distances = np.linalg.norm(self.landmarks_left[:, np.newaxis] 
+                                       - cluster_centers, axis=2)
+            closest_points_index = np.argmin(distances, axis=0)
+            self.landmarks_left = self.landmarks_left[closest_points_index]
+            self.landmarks_right = self.landmarks_right[closest_points_index]
+
 
         thermal_path = os.path.join(self.folder_path, 'thermal_landmarks.mat')
         ther = scipy.io.loadmat(thermal_path)
@@ -761,5 +772,3 @@ class ThermalMappingDataset:
               f' landmarks: {median_distances[0]}')
         print(f'Mean for the maximal number of matches with {mode}'
               f' landmarks: {mean_distances[0]}')
-    
-

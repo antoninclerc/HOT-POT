@@ -44,7 +44,7 @@ class UOT:
         Parameters
         ----------
         faces_l : list of lists or arrays
-            Each element contains indices of points that belong to a face in 
+            Each element contains indices of points that belong to a face in
             the left set.
         faces_r : list of lists or arrays
             Each element contains indices of points that belong to a face in 
@@ -442,7 +442,8 @@ class Noisy:
                     C = EpipolarDistance.cost_matrix_sym(x_n, y_n, self.F)
                 else:
                     raise ValueError("Method must be 'Epipolar', "
-                                     "'Line', 'SymmetricEpipolar' or 'CorrectedLine'")
+                                     "'Line', 'SymmetricEpipolar' or "
+                                     "'CorrectedLine'")
 
                 uot_faces = UOT(
                     faces_l=points_l,
@@ -627,7 +628,8 @@ class Noisy:
                           self.R_1, self.R_2, 
                           self.t_1, self.t_2)
                 _, _, err = hot.HOT(method, lamb_pts, lamb_obj, 
-                                    lamb_pts_values, lamb_obj_values, solution, graphe=False)
+                                    lamb_pts_values, lamb_obj_values, 
+                                    solution, graphe=False)
                 errs.append(err)
                 
     
@@ -776,16 +778,25 @@ class HOT:
                 C_cost[i, j] = np.sum(Pi * C)
         
         if graphe:
+            os.makedirs("Figure", exist_ok=True)
             plt.figure(figsize=(10, 10))
             im = plt.imshow(C_cost, cmap="viridis")
             for i in range(C_cost.shape[0]):
                 for j in range(C_cost.shape[1]):
-                    plt.text(j, i, str(round(C_cost[i, j], 3)), ha="center", va="center", color="w")
-            plt.colorbar(im)
+                    plt.text(j, i, str(round(C_cost[i, j], 3)),
+                            ha="center", va="center", color="w", fontsize=30)
+            cbar = plt.colorbar(im, fraction=0.046, pad=0.02)
+            cbar.ax.tick_params(labelsize=30)
             plt.xticks([])
             plt.yticks([])
-            plt.show()
-        
+            filename = (f"Figure/hot_costmatrix_"
+                        f"{len(self.point_sets_1[0])}_"
+                        f"{len(self.point_sets_2[0])}_"
+                        f"{method}.png"
+                       )
+            plt.savefig(filename)
+
+
         weights_sets_1 = np.ones(n_1) / max(n_1, n_2)
         weights_sets_2 = np.ones(n_2) / max(n_1, n_2)
 
@@ -795,13 +806,21 @@ class HOT:
         if graphe:
             plt.figure(figsize=(10, 10))
             im = plt.imshow(Pi_global, cmap="viridis_r")
+
             for i in range(Pi_global.shape[0]):
                 for j in range(Pi_global.shape[1]):
-                    plt.text(j, i, str(round(Pi_global[i, j], 3)), ha="center", va="center", color="w")
-            plt.colorbar(im)
+                    plt.text(j, i, str(round(Pi_global[i, j], 3)),
+                            ha="center", va="center", color="w", fontsize=30)
+            cbar = plt.colorbar(im, fraction=0.046, pad=0.02)
+            cbar.ax.tick_params(labelsize=30)
             plt.xticks([])
             plt.yticks([])
-            plt.show()
+            filename = (f"Figure/hot_transportmatrix_"
+                        f"{len(self.point_sets_1[0])}_"
+                        f"{len(self.point_sets_2[0])}_"
+                        f"{method}.png"
+                       )
+            plt.savefig(filename)
 
         return Pi_global
 
@@ -876,7 +895,7 @@ class HOT:
         lamb_obj_values: np.ndarray = np.logspace(-5, 2, 10)
     ):
         """
-        Perform a grid search over pairs of regularization parameters to find 
+        Perform a grid search over pairs of regularization parameters to find
         the best HOT parameters.
     
         The method tests all combinations of pairs of lamb_pts and lamb_obj 

@@ -47,6 +47,7 @@ print(Pi)
 print("Optimal regularization parameters (lambda):", reg)
 print("Matching error:", err)
 
+
 print("\nComputation of the stability of the HOT under increasing Noise for the Corrected Distance between Lines - see Figs")
 reg_values = np.logspace(-5, 1, 10)
 alpha_values = np.logspace(-5, 3, 15)

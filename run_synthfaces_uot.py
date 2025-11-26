@@ -18,17 +18,17 @@ synth_faces.plot_data()
 
 
 print("\nComputation of the One-To-One Matching for the differents costs - see Tab")
-synth_faces.compute_OT('dense', method='Epipolar', plot=False, error=True)
+synth_faces.compute_OT('dense', method='SymmetricEpipolar', plot=False, error=True)
 synth_faces.compute_OT('dense', method='Line', plot=False, error=True)
 synth_faces.compute_OT('dense', method='CorrectedLine', plot=False, error=True)
-synth_faces.compute_OT('sub', method='Epipolar', plot=True, error=True)
+synth_faces.compute_OT('sub', method='SymmetricEpipolar', plot=True, error=True)
 synth_faces.compute_OT('sub', method='Line', plot=True, error=True)
 synth_faces.compute_OT('sub', method='CorrectedLine', plot=True, error=True)
 
-synth_faces.naive_matching('dense',method='Epipolar', plot=False, error=True)
+synth_faces.naive_matching('dense',method='SymmetricEpipolar', plot=False, error=True)
 synth_faces.naive_matching('dense', method='Line', plot=False, error=True)
 synth_faces.naive_matching('dense',  method='CorrectedLine', plot=False, error=True)
-synth_faces.naive_matching('sub', method='Epipolar', plot=False, error=True)
+synth_faces.naive_matching('sub', method='SymmetricEpipolar', plot=False, error=True)
 synth_faces.naive_matching('sub', method='Line', plot=False, error=True)
 synth_faces.naive_matching('sub',  method='CorrectedLine', plot=False, error=True)
 
@@ -40,8 +40,8 @@ reg_values = np.logspace(-5, 1, 10)
 
 synth_faces.solve_uot(left_type='sub', right_type='dense', method='Line', reg1_values=reg_values, reg2_values=reg_values)
 synth_faces.solve_uot(left_type='dense', right_type='sub', method='Line', reg1_values=reg_values, reg2_values=reg_values)
-synth_faces.solve_uot(left_type='sub', right_type='dense', method='Epipolar', reg1_values=reg_values, reg2_values=reg_values)
-synth_faces.solve_uot(left_type='dense', right_type='sub', method='Epipolar', reg1_values=reg_values, reg2_values=reg_values)
+synth_faces.solve_uot(left_type='sub', right_type='dense', method='SymmetricEpipolar', reg1_values=reg_values, reg2_values=reg_values)
+synth_faces.solve_uot(left_type='dense', right_type='sub', method='SymmetricEpipolar', reg1_values=reg_values, reg2_values=reg_values)
 synth_faces.solve_uot(left_type='sub', right_type='dense', method='CorrectedLine', reg1_values=reg_values, reg2_values=reg_values)
 synth_faces.solve_uot(left_type='dense', right_type='sub', method='CorrectedLine', reg1_values=reg_values, reg2_values=reg_values)
 
