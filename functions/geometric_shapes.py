@@ -364,40 +364,40 @@ class GeomShapes:
         shapes_r: np.ndarray, 
         points_r_3d: np.ndarray
     ):
-        """
-        Plot all 3D shapes from left and right views with different colors.
-    
-        Inputs:
-        - shapes_l (list of lists of int): Each sublist contains indices of 3D
-            points (in points_l_3d) that form a single shape on the left side.
-        - points_l_3d (np.ndarray of shape [n_points, 3]): 3D coordinates 
-            of points on the left side.
-        - shapes_r (list of lists of int): Same as shapes_l, 
-            but for the right side.
-        - points_r_3d (np.ndarray of shape [n_points, 3]): 3D coordinates of 
-            points on the right side.
-        """
         fig = plt.figure(figsize=(12, 6))
 
         # Left subplot
         ax_l = fig.add_subplot(121, projection='3d')
         ax_l.set_title('Left shapes')
-        ax_l.set_ylim((self.center_box[2][0], self.center_box[2][1]))
         for shape in shapes_l:
             coords = points_l_3d[shape]
             ax_l.scatter(coords[:, 0], coords[:, 2], coords[:, 1], s=10)
-    
+
         # Right subplot
         ax_r = fig.add_subplot(122, projection='3d')
         ax_r.set_title('Right shapes')
-        ax_l.set_ylim((self.center_box[2][0], self.center_box[2][1]))
         for shape in shapes_r:
             coords = points_r_3d[shape]
             ax_r.scatter(coords[:, 0], coords[:, 2], coords[:, 1], s=10)
-        
+
+        # ----- shared limits -----
+        # x = 0, y = 2, z = 1 according to your scatter call
+        all_x = np.concatenate([points_l_3d[:, 0], points_r_3d[:, 0]])
+        all_y = np.concatenate([points_l_3d[:, 2], points_r_3d[:, 2]])
+        all_z = np.concatenate([points_l_3d[:, 1], points_r_3d[:, 1]])
+
+        xlim = (all_x.min(), all_x.max())
+        ylim = (all_y.min(), all_y.max())
+        zlim = (all_z.min(), all_z.max())
+
+        for ax in (ax_l, ax_r):
+            ax.set_xlim(xlim)
+            ax.set_ylim(ylim)
+            ax.set_zlim(zlim)
+
         plt.tight_layout()
         plt.show()
-        
+            
     def HOT_Shapes(
         self,
         method='Epipolar',
@@ -452,9 +452,10 @@ class GeomShapes:
         hot = HOT(objs_l, objs_r, self.K_1, self.K_2, 
                   self.R_1, self.R_2, self.t_1, self.t_2)
         
-        Pi, lamb, err = hot.HOT(method, lamb_pts, lamb_obj, 
-                                lamb_pts_values, lamb_obj_values, solution)
-        return Pi, lamb, err    
+        Pi, lamb, err_obj, point_match, err_points = hot.HOT(
+            method, lamb_pts, lamb_obj, lamb_pts_values, lamb_obj_values, solution
+        )
+        return Pi, lamb, err_obj, point_match, err_points    
     
     def noisy_HOT_shapes(
         self,

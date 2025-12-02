@@ -17,15 +17,79 @@ from matplotlib.colors import LogNorm
 import ot
 import time
 
+import os
+
 from .utils import Points_Tools, EpipolarDistance, LineDistance, Visible_Points
 from .OT_solvers import UOT, Noisy, HOT
+from scipy.spatial.distance import cdist
+
+
+def reconstruct_from_plan(
+    x: np.ndarray,
+    y: np.ndarray,
+    Pi: np.ndarray,
+    K_left: np.ndarray,
+    K_right: np.ndarray,
+    R_left: np.ndarray,
+    R_right: np.ndarray,
+    t_left: np.ndarray,
+    t_right: np.ndarray,
+):
+    """
+    Triangulate 3D points from a transport plan between two sets of 2D points.
+
+    Parameters
+    ----------
+    x, y : np.ndarray
+        Homogeneous 2D points (N x 3, M x 3).
+    Pi : np.ndarray
+        Transport plan matrix.
+    K_left, K_right : np.ndarray
+        Intrinsic camera matrices.
+    R_left, R_right : np.ndarray
+        Rotation matrices.
+    t_left, t_right : np.ndarray
+        Translation vectors.
+
+    Returns
+    -------
+    pts_3d : np.ndarray
+        Reconstructed 3D points.
+    """
+    Pi_perm = Points_Tools.perm_matrix(Pi)
+    N = Pi_perm.shape[0]
+    indices = np.argmax(Pi_perm, axis=1)
+
+    t_left = t_left.reshape(-1, 1)
+    t_right = t_right.reshape(-1, 1)
+    P_left = K_left @ np.hstack((R_left, t_left))
+    P_right = K_right @ np.hstack((R_right, t_right))
+
+    pts_3d = []
+    for i in range(N):
+        j = indices[i]
+        xl, yl = x[i, 0], x[i, 1]
+        xr, yr = y[j, 0], y[j, 1]
+        A = np.array([
+            xl * P_left[2, :] - P_left[0, :],
+            yl * P_left[2, :] - P_left[1, :],
+            xr * P_right[2, :] - P_right[0, :],
+            yr * P_right[2, :] - P_right[1, :]
+        ])
+        _, _, Vt = np.linalg.svd(A, full_matrices=False)
+        Xh = Vt[-1]
+        X = Xh[:3] / Xh[3]
+        pts_3d.append(X)
+
+    return np.array(pts_3d)
 
 class SynthFaces:
     def __init__(
         self, 
         benchmark_path: str, 
         ground_truth_path: str, 
-        img_height: int = 1080
+        img_height: int = 1080,
+        fig_dir: str = "experiment_outputs/synthfaces_uot",
     ):
         """
         Inputs:
@@ -37,6 +101,15 @@ class SynthFaces:
         self.benchmark_path = benchmark_path
         self.ground_truth_path = ground_truth_path
         self.img_height = img_height
+        self.fig_dir = fig_dir
+        os.makedirs(self.fig_dir, exist_ok=True)
+
+    def _save_fig(self, fig, name: str):
+        """Save figure to the experiment-specific directory."""
+        path = os.path.join(self.fig_dir, name)
+        fig.tight_layout()
+        fig.savefig(path, dpi=300)
+        plt.close(fig)
 
     def load_data(self):
         """
@@ -158,7 +231,7 @@ class SynthFaces:
         print("Shape of original 3D Landmarks:", self.orig3d_gt.shape)
         print("Shape of subsampled 3D Landmarks:", self.sub3d_gt.shape)
         
-        plt.figure(figsize=(10, 10))
+        fig = plt.figure(figsize=(10, 10))
         ax = plt.axes(projection='3d')
         for i in range(self.orig3d_gt.shape[0]):
             ax.scatter3D(
@@ -170,10 +243,10 @@ class SynthFaces:
         ax.set_xlabel('X', fontsize=14)
         ax.set_ylabel('Z',  fontsize=14)
         ax.legend()
-        plt.show()
+        self._save_fig(fig, "3d_landmarks.png")
         
         # === 3D subsampled ground truth ===
-        plt.figure(figsize=(10, 10))
+        fig = plt.figure(figsize=(10, 10))
         ax = plt.axes(projection='3d')
         for i in range(self.sub3d_gt.shape[0]):
             ax.scatter3D(
@@ -185,30 +258,30 @@ class SynthFaces:
         ax.set_xlabel('X', fontsize=14)
         ax.set_ylabel('Z',  fontsize=14)
         ax.legend()
-        plt.show()
+        self._save_fig(fig, "3d_subsampled_landmarks.png")
         
         # === Full Data 2D points ===
-        plt.figure(figsize=(10, 10))
+        fig = plt.figure(figsize=(10, 10))
         plt.plot(self.orig2d_l_b[:, 0], self.orig2d_l_b[:, 1], 'ro', 
                  label='Left - Full Data')
         plt.plot(self.orig2d_r_b[:, 0], self.orig2d_r_b[:, 1], 'bo', 
                  label='Right - Full Data')
         plt.legend()
-        plt.show()
+        self._save_fig(fig, "2d_full_points.png")
         
         # === Subsampled 2D points ===
-        plt.figure(figsize=(10, 10))
+        fig = plt.figure(figsize=(10, 10))
         plt.plot(self.sub2d_l_b[:, 0], self.sub2d_l_b[:, 1], 'ro', 
                  label='Left - Subsampled')
         plt.plot(self.sub2d_r_b[:, 0], self.sub2d_r_b[:, 1], 'bo', 
                  label='Right - Subsampled')
         plt.legend()
-        plt.show()
+        self._save_fig(fig, "2d_subsampled_points.png")
         
         # === 1 plot per face ===
         if plot_per_face:
             for face in range(self.nb_faces):
-                plt.figure(figsize=(6, 6))
+                fig = plt.figure(figsize=(6, 6))
                 plt.plot(self.orig2d_l_face[face, :, 0],
                          self.orig2d_l_face[face, :, 1],
                          'ro', label='Left Full Data')
@@ -223,20 +296,20 @@ class SynthFaces:
                          'k+', markersize=10)
                 plt.axis("equal")
                 plt.legend()
-                plt.show()
+                self._save_fig(fig, f"face_{face+1}.png")
         
         # === Caméra gauche ===
-        plt.figure(figsize=(10, 10))
+        fig = plt.figure(figsize=(10, 10))
         for face in range(self.nb_faces):
             plt.plot(self.orig2d_l_face[face, :, 0],
                      self.orig2d_l_face[face, :, 1],
                      'o', markersize=3, label=f'Face {face+1}')
         plt.legend()
         plt.ylim((350, 750))
-        plt.show()
+        self._save_fig(fig, "camera_left.png")
         
         # === Caméra droite ===
-        plt.figure(figsize=(10, 10))
+        fig = plt.figure(figsize=(10, 10))
         for face in range(self.nb_faces):
             plt.plot(self.orig2d_r_face[face, :, 0],
                      self.orig2d_r_face[face, :, 1],
@@ -245,7 +318,7 @@ class SynthFaces:
         plt.legend()
         plt.ylim((350, 750))
         #plt.title("Right Camera")
-        plt.show()        
+        self._save_fig(fig, "camera_right.png")        
 
     def plot_epipolar_lines(self, 
         n_lines: int =20
@@ -276,7 +349,7 @@ class SynthFaces:
         # Select a subset of lines to display
         L_subset = L[:n_lines]
     
-        plt.figure(figsize=(12, 12))
+        fig = plt.figure(figsize=(12, 12))
 
         # Plot epipolar lines (thicker lines)
         for li in L_subset:
@@ -296,10 +369,10 @@ class SynthFaces:
         )
         
         plt.grid(True)
-        plt.legend(fontsize=16)
-        plt.tick_params(labelsize=12)
+        plt.legend(fontsize=30)
+        plt.tick_params(labelsize=14)
         
-        plt.show()
+        self._save_fig(fig, "epipolar_lines.png")
 
     def _prepare_data_and_cost(self, 
         data: str, 
@@ -467,23 +540,21 @@ class SynthFaces:
         G = ot.emd(a, b, C)
     
         if plot:
-            plt.figure(figsize=(10, 10))
-            plt.imshow(C, cmap='plasma', norm=LogNorm())
-            #plt.title('Cost matrix')
-            cbar = plt.colorbar(fraction=0.04, pad=0.02)
-            cbar.ax.tick_params(labelsize=16)
-            plt.xticks(size=16)
-            plt.yticks(size=16)
-            plt.show()
+            fig, ax = plt.subplots(figsize=(10, 10))
+            im = ax.imshow(C, cmap='plasma', norm=LogNorm())
+            #ax.set_title(f"Cost matrix ({data}, {method})", fontsize=18)
+            ax.tick_params(labelsize=25)
+            cbar = fig.colorbar(im, fraction=0.04, pad=0.02)
+            cbar.ax.tick_params(labelsize=25)
+            self._save_fig(fig, f"compute_ot_{data}_{method}_cost.png")
             
-            plt.figure(figsize=(10, 10))
-            plt.imshow(G, cmap='plasma_r')
-            #plt.title('Optimal transport plan')
-            cbar = plt.colorbar(fraction=0.04, pad=0.02)
-            cbar.ax.tick_params(labelsize=16)
-            plt.xticks(size=16)
-            plt.yticks(size=16)
-            plt.show()
+            fig, ax = plt.subplots(figsize=(10, 10))
+            im = ax.imshow(G, cmap='plasma_r')
+            #ax.set_title(f"OT plan ({data}, {method})", fontsize=18)
+            ax.tick_params(labelsize=25)
+            cbar = fig.colorbar(im, fraction=0.04, pad=0.02)
+            cbar.ax.tick_params(labelsize=25)
+            self._save_fig(fig, f"compute_ot_{data}_{method}_plan.png")
         
         if error:
             nb_error = sum(1 for i in range(N) if G[i, i] == 0)
@@ -524,21 +595,27 @@ class SynthFaces:
     
             G = ot.emd(a, b, C)
     
-            plt.figure(figsize=(12, 5))
-    
+            fig = plt.figure(figsize=(12, 5))
+
             plt.subplot(1, 2, 1)
             plt.imshow(C, cmap='viridis')
-            plt.title(f"Cost matrix for OT between points of Face {face + 1}")
-            plt.colorbar()
-    
+            plt.title(f"Cost matrix for OT between points of Face {face + 1}", fontsize=18)
+            cbar = plt.colorbar()
+            cbar.ax.tick_params(labelsize=16)
+            plt.xticks(size=16)
+            plt.yticks(size=16)
+
             plt.subplot(1, 2, 2)
             plt.imshow(G, cmap='plasma')
             plt.title(
-                f"Optimal transport plan between points of Face {face + 1}")
-            plt.colorbar()
-    
+                f"Optimal transport plan between points of Face {face + 1}", fontsize=18)
+            cbar = plt.colorbar()
+            cbar.ax.tick_params(labelsize=16)
+            plt.xticks(size=16)
+            plt.yticks(size=16)
+
             plt.tight_layout()
-            plt.show()
+            self._save_fig(fig, f"compute_ot_face{face+1}_{data}_{method}.png")
     
             nb_error = sum(1 for i in range(N) if G[i, i] == 0)
             print(f"Face {face + 1} : \n")
@@ -584,8 +661,8 @@ class SynthFaces:
             step += 1
     
         if plot:
-            plt.figure(figsize=(12, 5))
-    
+            fig = plt.figure(figsize=(12, 5))
+
             plt.subplot(1, 2, 1)
             plt.imshow(C, cmap='viridis')
             plt.title('Cost matrix')
@@ -595,9 +672,9 @@ class SynthFaces:
             plt.imshow(G, cmap='plasma')
             plt.title('Optimal transport plan for the naive matching')
             plt.colorbar()
-    
+
             plt.tight_layout()
-            plt.show()
+            self._save_fig(fig, f"naive_matching_{data}_{method}.png")
     
         if error:
             nb_error = sum(1 for i in range(mini) if G[i, i] == 0)
@@ -706,7 +783,7 @@ class SynthFaces:
         ax.set_zlabel('Y axis')
         ax.set_title(title)
         ax.legend()
-        plt.show()
+        self._save_fig(fig, f"projection_{title.replace(' ', '_')}.png")
     
         return points_3d, indices_y
     
@@ -876,10 +953,11 @@ class SynthFaces:
             regularization parameter.
     
         Returns:
-        - Pi (np.ndarray): Optimal transport plan matrix.
+        - Pi (np.ndarray): Optimal transport plan matrix (object level).
         - reg (tuple): Selected regularization parameters (lamb_pts, lamb_obj).
-        - err (float or None): Error relative to the reference solution, 
-            or None if not applicable.
+        - err_obj (float or None): Object-level mismatch vs solution.
+        - point_match (np.ndarray): Combined point-level permutation.
+        - err_points (float): Point-level mismatch vs identity.
         """
         if left_type == 'sub':
             point_sets_1 = self.sub2d_l_face
@@ -906,22 +984,14 @@ class SynthFaces:
                     "regularization selection")
 
     
-        if solution is not None:
-            Pi, reg, err = hot.HOT(method, 
-                                   lamb_pts, 
-                                   lamb_obj, 
-                                   lamb_pts_values, 
-                                   lamb_obj_values, 
-                                   solution)
-            return Pi, reg, err
-        else:
-            Pi, reg, _ = hot.HOT(method, 
-                                 lamb_pts, 
-                                 lamb_obj, 
-                                 lamb_pts_values, 
-                                 lamb_obj_values, 
-                                 solution)
-            return Pi, reg, None
+        Pi, reg, err_obj, point_match, err_points = hot.HOT(
+            method, 
+            lamb_pts, 
+            lamb_obj, 
+            lamb_pts_values, 
+            lamb_obj_values, 
+            solution)
+        return Pi, reg, err_obj, point_match, err_points
 
     def compute_UOT_visible_points(self, 
         left_type: str = 'sub', 

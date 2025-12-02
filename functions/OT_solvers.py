@@ -82,9 +82,6 @@ class UOT:
             - "theta_hat": np.ndarray, estimated matching proportions per face
             - "n_i": np.ndarray, number of matched points per face
             - "N_i": np.ndarray, size of each face (number of points)
-            - "z_scores": np.ndarray, test statistics for matching proportions
-            - "p_values": np.ndarray, p-values of the hypothesis tests
-            - "reject_H0": np.ndarray of bool, rejection indicators per face
         """
         N1, N2 = Pi.shape
         N = max(N1, N2)
@@ -127,33 +124,23 @@ class UOT:
             face_sizes = np.array([len(face) for face in self.faces_r])
 
         theta_hat = np.zeros_like(face_sizes, dtype=np.float64)
-        z_scores = np.zeros_like(face_sizes, dtype=np.float64)
 
         for i, size in enumerate(face_sizes):
             if size > 0:
                 theta_hat[i] = matched_counts[i] / size
-                z_scores[i] = (theta_hat[i] - 0.5) / np.sqrt(0.25 / size)
             else:
                 theta_hat[i] = 0.0
-                z_scores[i] = 0.0
-
-        p_values = 1 - norm.cdf(z_scores)
-        reject_H0 = p_values < (self.p_value_threshold or 1.0)
 
         return {
             "theta_hat": theta_hat,
             "n_i": matched_counts,
             "N_i": face_sizes,
-            "z_scores": z_scores,
-            "p_values": p_values,
-            "reject_H0": reject_H0
         }
 
     def print_results(
         self, 
         name: str, 
-        result: dict[str, np.ndarray | np.ndarray | np.ndarray | np.ndarray |
-                     np.ndarray | np.ndarray | np.ndarray | bool]
+        result: dict[str, np.ndarray | np.ndarray | np.ndarray]
     ):
         """
         Print the statistical matching results in a readable format.
@@ -167,13 +154,13 @@ class UOT:
             matching statistics and hypothesis test results.
         """
         print(f"\n--- Results for: {name} ---")
-        print("θ̂ (matched proportions)       :", result['theta_hat'])
-        print("n_i (number of good matches)   :", result['n_i'])
-        print("N_i (face sizes)               :", result['N_i'])
-        print("z-scores                      :", result['z_scores'])
-        print("p-values                      :", result['p_values'])
-        print("Reject H₀ (θ_i < 0.5)?         :", result['reject_H0'])
-        print()
+        print("Face\tMatched/Total\tMatched proportion")
+        for idx, (n_i, N_i, theta) in enumerate(
+            zip(result['n_i'], result['N_i'], result['theta_hat'])
+        ):
+            print(f"{idx}\t{int(n_i)}/{int(N_i)}\t\t{theta:.3f}")
+        overall = np.mean(result["theta_hat"]) if len(result["theta_hat"]) else 0.0
+        print(f"Average proportion over faces: {overall:.3f}\n")
 
     def error_matching(
         self, 
@@ -406,11 +393,9 @@ class Noisy:
         a = np.ones(M) / maxi
         b = np.ones(N) / maxi
 
-        error_reject_kl = []
         error_mean_face_kl = []
         error_worst_face_kl = []
 
-        std_reject_kl = []
         std_mean_face_kl = []
         std_worst_face_kl = []
 
@@ -454,39 +439,17 @@ class Noisy:
                 G_kl = ot.unbalanced.mm_unbalanced(a, b, C, reg, div="kl")
 
                 matching = uot_faces.match_faces(G_kl)
-                rejs_kl.append(sum(matching["reject_H0"]))
                 means_kl.append(1 - np.mean(matching["theta_hat"]))
                 worsts_kl.append(1 - np.min(matching["theta_hat"]))
                 seed += 2
 
-            error_reject_kl.append(np.mean(rejs_kl))
             error_mean_face_kl.append(np.mean(means_kl))
             error_worst_face_kl.append(np.mean(worsts_kl))
 
-            std_reject_kl.append(float(np.std(rejs_kl, ddof=1)))
             std_mean_face_kl.append(float(np.std(means_kl, ddof=1)))
             std_worst_face_kl.append(float(np.std(worsts_kl, ddof=1)))
 
         # Plot hypothesis rejections vs noise
-        plt.figure(figsize=(5, 4))
-        plt.plot(alpha_values, error_reject_kl, label="H₀ rejections – KL", 
-                 color="blue")
-        plt.fill_between(
-            alpha_values,
-            np.array(error_reject_kl) - np.array(std_reject_kl),
-            np.array(error_reject_kl) + np.array(std_reject_kl),
-            color="blue",
-            alpha=0.2,
-        )
-        plt.xscale('log')
-        plt.xlabel(r"Noise level $\alpha$")
-        plt.ylabel("H₀ rejections (count)")
-        plt.legend()
-        plt.grid(True)
-        plt.tight_layout()
-        plt.show()
-
-        # Plot assignment errors vs noise
         plt.figure(figsize=(5, 4))
         plt.plot(alpha_values, error_mean_face_kl, 
                  label="Mean face error", color="blue")
@@ -603,8 +566,8 @@ class Noisy:
             hot = HOT(self.x, self.y, self.K_1, self.K_2, 
                       self.R_1, self.R_2, 
                       self.t_1, self.t_2)
-            _, lambs, _ = hot.HOT(method, lamb_pts, lamb_obj, 
-                                  lamb_pts_values, lamb_obj_values, solution)
+            _, lambs, _, _, _ = hot.HOT(method, lamb_pts, lamb_obj, 
+                                        lamb_pts_values, lamb_obj_values, solution)
             lamb_pts, lamb_obj = lambs
         else:
             lambs = (lamb_pts, lamb_obj)
@@ -627,10 +590,11 @@ class Noisy:
                 hot = HOT(x_n, y_n, self.K_1, self.K_2, 
                           self.R_1, self.R_2, 
                           self.t_1, self.t_2)
-                _, _, err = hot.HOT(method, lamb_pts, lamb_obj, 
-                                    lamb_pts_values, lamb_obj_values, 
-                                    solution, graphe=False)
-                errs.append(err)
+                _, _, err_obj, _, err_pts = hot.HOT(
+                    method, lamb_pts, lamb_obj, 
+                    lamb_pts_values, lamb_obj_values, 
+                    solution, graphe=False)
+                errs.append(err_pts)
                 
     
             errors.append(np.mean(errs))
@@ -738,13 +702,15 @@ class HOT:
 
         Returns
         -------
-        Pi_global : np.ndarray
-            Optimal transport matrix representing the matching 
-            between point sets.
+        (Pi_global, inner_plans) : tuple
+            Pi_global is the optimal transport matrix between point sets.
+            inner_plans is a dict keyed by (i, j) storing the point-level
+            transport plan between set i and set j (permuted).
         """
         n_1 = len(self.point_sets_1)
         n_2 = len(self.point_sets_2)
         C_cost = np.zeros((n_1, n_2))
+        inner_plans = {}
 
         for i in range(n_1):
             for j in range(n_2):
@@ -775,6 +741,7 @@ class HOT:
 
                 Pi = ot.unbalanced.mm_unbalanced(weights_1, weights_2, 
                                                  C, lamb_pts, div='kl')
+                inner_plans[(i, j)] = Points_Tools.perm_matrix(Pi)
                 C_cost[i, j] = np.sum(Pi * C)
         
         if graphe:
@@ -822,7 +789,7 @@ class HOT:
                        )
             plt.savefig(filename)
 
-        return Pi_global
+        return Pi_global, inner_plans
 
     def HOT(
         self,
@@ -862,30 +829,62 @@ class HOT:
         Returns
         -------
         Pi : np.ndarray
-            Computed optimal transport matrix.
+            Computed optimal transport matrix (object level).
         (lamb_pts, lamb_obj) : tuple of floats
             The parameters used.
-        err : float or None
-            Error norm between Pi and solution 
-            if solution is provided, else None.
+        err_obj : float or None
+            Mismatch rate between object-level Pi and solution if provided.
+        point_match : np.ndarray or None
+            Combined point-level permutation induced by object and point plans.
+        err_points : float or None
+            Mismatch rate of point-level permutation vs block-diagonal identity
+            if a solution is provided.
         """
-        if lamb_pts is not None and lamb_obj is not None:
-            Pi = self._iter_HOT(method, lamb_pts, lamb_obj, graphe=graphe)
-            Pi = Points_Tools.perm_matrix(Pi)
-            if solution is not None:
-                err = np.linalg.norm(Pi - solution)
-                return Pi, (lamb_pts, lamb_obj), err
-            else:
-                return Pi, (lamb_pts, lamb_obj), None
-        else:
+        def mismatch_rate(pi_est, pi_true):
+            pi_perm = Points_Tools.perm_matrix(pi_est)
+            total = min(pi_true.shape[0], pi_true.shape[1])
+            correct = np.sum(pi_perm * pi_true)
+            return float(1 - correct / total)
+
+        def combine_point_matching(pi_global_perm, inner_plans):
+            """Build combined point-level permutation from object and point plans."""
+            offsets_left = [0]
+            for pts in self.point_sets_1:
+                offsets_left.append(offsets_left[-1] + len(pts))
+            offsets_right = [0]
+            for pts in self.point_sets_2:
+                offsets_right.append(offsets_right[-1] + len(pts))
+            total_left = offsets_left[-1]
+            total_right = offsets_right[-1]
+            combined = np.zeros((total_left, total_right))
+            # Determine object matches
+            for i in range(pi_global_perm.shape[0]):
+                j = np.argmax(pi_global_perm[i, :])
+                if (i, j) in inner_plans:
+                    block = Points_Tools.perm_matrix(inner_plans[(i, j)])
+                    li, lj = offsets_left[i], offsets_left[i + 1]
+                    ri, rj = offsets_right[j], offsets_right[j + 1]
+                    combined[li:lj, ri:rj] = block
+            return combined
+
+        if lamb_pts is None or lamb_obj is None:
             lamb_pts, lamb_obj = self._grid_search_HOT(method, solution, 
                                                        lamb_pts_values, 
                                                        lamb_obj_values)
-            
-            Pi = self._iter_HOT(method, lamb_pts, lamb_obj, graphe=graphe)
-            Pi = Points_Tools.perm_matrix(Pi)
-            err = np.linalg.norm(Pi - solution)
-            return Pi, (lamb_pts, lamb_obj), err
+
+        Pi, inner_plans = self._iter_HOT(method, lamb_pts, lamb_obj, graphe=graphe)
+        Pi = Points_Tools.perm_matrix(Pi)
+        err_obj = None if solution is None else mismatch_rate(Pi, solution)
+
+        point_match = combine_point_matching(Pi, inner_plans)
+        # Only meaningful if total points are equal
+        if point_match.shape[0] == point_match.shape[1]:
+            gt_points = np.eye(point_match.shape[0])
+            err_points = mismatch_rate(point_match, gt_points)
+        else:
+            err_points = None
+
+        return Pi, (lamb_pts, lamb_obj), err_obj, point_match, err_points
     
     def _grid_search_HOT(
         self,
@@ -931,7 +930,9 @@ class HOT:
                         Pi = self._iter_HOT(method, (lamb1_pts, lamb2_pts), 
                                             (lamb1_obj, lamb2_obj))
                         Pi = Points_Tools.perm_matrix(Pi)
-                        err = np.linalg.norm(Pi - solution)
+                        total = min(solution.shape[0], solution.shape[1])
+                        correct = np.sum(Pi * solution)
+                        err = float(1 - correct / total)
                         if best_err is None or err <= best_err:
                             best_err = err
                             best_params = ((lamb1_pts, lamb2_pts), 

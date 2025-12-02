@@ -1,0 +1,19 @@
+Left Landmarks:         (468, 2)
+Right Landmarks:        (468, 2)
+Thermal Dense:          (478, 2)
+Thermal Sparse:         (70, 2)
+Thermal TFW (5 points): (5, 2)
+
+Computation of the Figs
+
+Computation of the Figs
+
+Computation of the Figs
+
+Computation of the Figs
+Median for the maximal number of matches with dense landmarks: 9.212736811967707
+Mean for the maximal number of matches with dense landmarks: 10.892649193904179
+Median for the maximal number of matches with sparse landmarks: 6.807676239873344
+Mean for the maximal number of matches with sparse landmarks: 9.403233262167486
+Median for the maximal number of matches with tfw landmarks: 4.213794185062855
+Mean for the maximal number of matches with tfw landmarks: 9.315620335987196

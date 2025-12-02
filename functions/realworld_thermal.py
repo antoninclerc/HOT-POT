@@ -26,7 +26,8 @@ from .utils import EpipolarDistance, Points_Tools, LineDistance
 class ThermalMappingDataset:
 
     def __init__(self, 
-        folder_path: str
+        folder_path: str,
+        fig_dir: str = "experiment_outputs/realworlddata"
     ):
         """
         Initialize the calibration object with the specified folder path.
@@ -36,6 +37,8 @@ class ThermalMappingDataset:
             landmark files.
         """
         self.folder_path = folder_path
+        self.fig_dir = fig_dir
+        os.makedirs(self.fig_dir, exist_ok=True)
 
 
 
@@ -162,9 +165,16 @@ class ThermalMappingDataset:
         print(f"Thermal Sparse:         {self.sparse_ther.shape}")
         print(f"Thermal TFW (5 points): {self.tfw_ther.shape}")
 
+    def _save_fig(self, fig, name: str):
+        """Save figure to the configured directory."""
+        path = os.path.join(self.fig_dir, name)
+        fig.tight_layout()
+        fig.savefig(path, dpi=300)
+        plt.close(fig)
+
     def plot_landmarks(self, 
-        save: bool = False, 
-        output_dir: str = "figures"
+        save: bool = True, 
+        output_dir: str = None
     ):
         """
         Plot all landmarks individually, with common axis limits and optional
@@ -177,6 +187,8 @@ class ThermalMappingDataset:
         - output_dir (str): Directory where to save the figures if save=True
             (default: "figures").
         """
+        if output_dir is None:
+            output_dir = self.fig_dir
         os.makedirs(output_dir, exist_ok=True)
 
         # Stereo coordinates
@@ -202,10 +214,9 @@ class ThermalMappingDataset:
             plt.legend()
             plt.tight_layout()
             if save and fname:
-                plt.savefig(os.path.join(output_dir, fname), dpi=300)
-                plt.close()
+                self._save_fig(plt.gcf(), fname)
             else:
-                plt.show(block=False)
+                self._save_fig(plt.gcf(), f"landmarks_{label}.png")
 
         plot_with_options(x_left, y_left, 'red', 'Left', 'left.png')
         plot_with_options(x_right, y_right, 'blue', 'Right', 'right.png')
@@ -236,10 +247,9 @@ class ThermalMappingDataset:
             plt.axis('equal')
             plt.tight_layout()
             if save and fname:
-                plt.savefig(os.path.join(output_dir, fname), dpi=300)
-                plt.close()
+                self._save_fig(plt.gcf(), fname)
             else:
-                plt.show(block=False)
+                self._save_fig(plt.gcf(), f"landmarks_{label}.png")
 
         plot_thermal(x_dense, y_dense, 'blue', 'Thermal - full',
                      'thermal_dense.png')
@@ -256,11 +266,8 @@ class ThermalMappingDataset:
             img = mpimg.imread(image_path)
             plt.imshow(img)
             plt.axis('off')
-            if save and fname:
-                plt.savefig(os.path.join(output_dir, fname), dpi=300)
-                plt.close()
-            else:
-                plt.show(block=False)
+            target_name = fname or f"overlay_{label}.png"
+            self._save_fig(plt.gcf(), target_name)
 
         # Overlay stereo landmarks
         overlay_on_image(
@@ -296,12 +303,7 @@ class ThermalMappingDataset:
         img = mpimg.imread(thermal_image_path)
         plt.imshow(img)
         plt.axis('off')
-        if save:
-            plt.savefig(os.path.join(output_dir, 'thermal_overlay.png'),
-                        dpi=300)
-            plt.close()
-        else:
-            plt.show(block=False)
+        self._save_fig(plt.gcf(), 'thermal_overlay.png')
 
         
         
@@ -348,7 +350,7 @@ class ThermalMappingDataset:
         )
         plt.axis('equal')
         plt.legend()
-        plt.show(block=False)
+        self._save_fig(plt.gcf(), "epipolar_lines_rgb.png")
 
         
     def _reconstruct_3d_from_ot_plan(self,
@@ -439,8 +441,8 @@ class ThermalMappingDataset:
             ax.view_init(elev=elev, azim=azim)
             if equal:
                 ax.set_box_aspect([1, 1, 1])  # Equal aspect ratio
-            plt.show(block=False)
-    
+            self._save_fig(fig, f"reconstruction_{title.replace(' ', '_')}.png")
+
         return points_3d
 
         
@@ -523,7 +525,7 @@ class ThermalMappingDataset:
         plt.legend()
         plt.grid(True)
         plt.tight_layout()
-        plt.show(block=False)
+        self._save_fig(plt.gcf(), "z_histograms_rgb.png")
 
         
     def compute_thermal_projection(self, z_min=1550., z_max=1750.,
@@ -644,7 +646,7 @@ class ThermalMappingDataset:
         plt.axis('off')
         plt.title(f'Projection and matching: {mode}. {n_match}'
                   'matches are plotted.')
-        plt.show(block=False)
+        self._save_fig(plt.gcf(), f"thermal_projection_{mode}.png")
         
     def plot_thermal_matching_performance(self,  z_min=1550., z_max=1750.,
         mode: str = 'dense'
@@ -766,7 +768,7 @@ class ThermalMappingDataset:
         plt.legend(fontsize=12)
         plt.grid(True)
         plt.tight_layout()
-        plt.show()
+        self._save_fig(plt.gcf(), f"thermal_matching_performance_{mode}.png")
     
         print(f'Median for the maximal number of matches with {mode}'
               f' landmarks: {median_distances[0]}')

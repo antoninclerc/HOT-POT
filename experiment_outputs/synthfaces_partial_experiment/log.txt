@@ -1,0 +1,101 @@
+Dense, left (1872, 2)
+Dense, right (1872, 2)
+
+Subsampled, left (260, 2)
+Subsampled, right (260, 2)
+
+Computation of the Figs
+
+== 3D Landmarks ==
+Shape of original 3D Landmarks: (4, 468, 3)
+Shape of subsampled 3D Landmarks: (4, 65, 3)
+
+Computation of the One-To-One Matching for the differents costs - see Tab
+
+OT matching - EMD algorithm
+Distance : SymmetricEpipolar with dense Landmarks
+Number of errors : 703
+Error rate = 0.38
+Cost = 2.297e-05
+
+OT matching - EMD algorithm
+Distance : CorrectedLine with dense Landmarks
+Number of errors : 284
+Error rate = 0.15
+Cost = 1.016e-08
+
+OT matching - EMD algorithm
+Distance : SymmetricEpipolar with sub Landmarks
+Number of errors : 62
+Error rate = 0.24
+Cost = 2.347e-05
+
+OT matching - EMD algorithm
+Distance : CorrectedLine with sub Landmarks
+Number of errors : 0
+Error rate = 0.00
+Cost = 1.051e-08
+
+Naive matching
+Distance : SymmetricEpipolar with dense Landmarks
+Number of errors : 663
+Error rate = 0.35
+Cost = 0.043
+
+Naive matching
+Distance : CorrectedLine with dense Landmarks
+Number of errors : 809
+Error rate = 0.43
+Cost = 28.5
+
+Naive matching
+Distance : SymmetricEpipolar with sub Landmarks
+Number of errors : 66
+Error rate = 0.25
+Cost = 0.006102
+
+Naive matching
+Distance : CorrectedLine with sub Landmarks
+Number of errors : 96
+Error rate = 0.37
+Cost = 3.843
+
+Computation of the Fig
+
+Computation of the partial OT for the different costs - see Tabs
+
+--- Results for: Partial OT from sub to dense with SymmetricEpipolar distance ---
+Face	Matched/Total	Matched proportion
+0	31/65		0.477
+1	64/65		0.985
+2	28/65		0.431
+3	64/65		0.985
+Average proportion over faces: 0.719
+
+
+--- Results for: Partial OT from dense to sub with SymmetricEpipolar distance ---
+Face	Matched/Total	Matched proportion
+0	32/65		0.492
+1	64/65		0.985
+2	29/65		0.446
+3	64/65		0.985
+Average proportion over faces: 0.727
+
+
+--- Results for: Partial OT from sub to dense with CorrectedLine distance ---
+Face	Matched/Total	Matched proportion
+0	63/65		0.969
+1	64/65		0.985
+2	1/65		0.015
+3	65/65		1.000
+Average proportion over faces: 0.742
+
+
+--- Results for: Partial OT from dense to sub with CorrectedLine distance ---
+Face	Matched/Total	Matched proportion
+0	36/65		0.554
+1	64/65		0.985
+2	65/65		1.000
+3	63/65		0.969
+Average proportion over faces: 0.877
+

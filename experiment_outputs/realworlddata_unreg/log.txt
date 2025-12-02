@@ -1,0 +1,13 @@
+Left Landmarks:         (468, 2)
+Right Landmarks:        (468, 2)
+Thermal Dense:          (478, 2)
+Thermal Sparse:         (70, 2)
+Thermal TFW (5 points): (5, 2)
+
+Computation of the Figs
+
+Computation of the Figs
+
+Computation of the Figs
+
+Computation of the Figs
