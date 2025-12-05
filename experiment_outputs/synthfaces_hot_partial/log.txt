@@ -1,0 +1,77 @@
+Dense, left (1872, 2)
+Dense, right (1872, 2)
+
+Subsampled, left (260, 2)
+Subsampled, right (260, 2)
+
+CorrectedLine sub -> sub
+Transport plan (Pi):
+[[1. 0. 0. 0.]
+ [0. 1. 0. 0.]
+ [0. 0. 1. 0.]
+ [0. 0. 0. 1.]]
+Object-level mismatch: 0.0
+Point-level mismatch: 0.0
+
+CorrectedLine dense -> dense
+Transport plan (Pi):
+[[1. 0. 0. 0.]
+ [0. 1. 0. 0.]
+ [0. 0. 1. 0.]
+ [0. 0. 0. 1.]]
+Object-level mismatch: 0.0
+Point-level mismatch: 0.14102564102564108
+
+CorrectedLine sub -> dense
+Transport plan (Pi):
+[[1. 0. 0. 0.]
+ [0. 1. 0. 0.]
+ [0. 0. 1. 0.]
+ [0. 0. 0. 1.]]
+Object-level mismatch: 0.0
+Point-level mismatch: N/A (unequal point counts)
+
+CorrectedLine dense -> sub
+Transport plan (Pi):
+[[1. 0. 0. 0.]
+ [0. 1. 0. 0.]
+ [0. 0. 1. 0.]
+ [0. 0. 0. 1.]]
+Object-level mismatch: 0.0
+Point-level mismatch: N/A (unequal point counts)
+
+SymmetricEpipolar sub -> sub
+Transport plan (Pi):
+[[1. 0. 0. 0.]
+ [0. 1. 0. 0.]
+ [0. 0. 1. 0.]
+ [0. 0. 0. 1.]]
+Object-level mismatch: 0.0
+Point-level mismatch: 0.0
+
+SymmetricEpipolar dense -> dense
+Transport plan (Pi):
+[[1. 0. 0. 0.]
+ [0. 1. 0. 0.]
+ [0. 0. 1. 0.]
+ [0. 0. 0. 1.]]
+Object-level mismatch: 0.0
+Point-level mismatch: 0.2168803418803419
+
+SymmetricEpipolar sub -> dense
+Transport plan (Pi):
+[[0. 0. 1. 0.]
+ [0. 1. 0. 0.]
+ [1. 0. 0. 0.]
+ [0. 0. 0. 1.]]
+Object-level mismatch: 0.5
+Point-level mismatch: N/A (unequal point counts)
+
+SymmetricEpipolar dense -> sub
+Transport plan (Pi):
+[[1. 0. 0. 0.]
+ [0. 1. 0. 0.]
+ [0. 0. 1. 0.]
+ [0. 0. 0. 1.]]
+Object-level mismatch: 0.0
+Point-level mismatch: N/A (unequal point counts)

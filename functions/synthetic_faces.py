@@ -238,11 +238,12 @@ class SynthFaces:
                 self.orig3d_gt[i, :, 0],
                 self.orig3d_gt[i, :, 2],
                 self.orig3d_gt[i, :, 1],
-                label=f'Face {i + 1}'
+                label=f'Face {i + 1}', s=50
             )
-        ax.set_xlabel('X', fontsize=14)
-        ax.set_ylabel('Z',  fontsize=14)
-        ax.legend()
+        #ax.set_xlabel('X', fontsize=14)
+        #ax.set_ylabel('Z',  fontsize=14)
+        #ax.legend(fontsize=20)
+        ax.tick_params(axis='both', which='major', labelsize=22)
         self._save_fig(fig, "3d_landmarks.png")
         
         # === 3D subsampled ground truth ===
@@ -253,11 +254,12 @@ class SynthFaces:
                 self.sub3d_gt[i, :, 0],
                 self.sub3d_gt[i, :, 2],
                 self.sub3d_gt[i, :, 1],
-                label=f'Face {i + 1}'
+                label=f'Face {i + 1}', s=50
             )
-        ax.set_xlabel('X', fontsize=14)
-        ax.set_ylabel('Z',  fontsize=14)
-        ax.legend()
+        ax.tick_params(axis='both', which='major', labelsize=22)
+        #ax.set_xlabel('X', fontsize=14)
+        #ax.set_ylabel('Z',  fontsize=14)
+        ax.legend(fontsize=35)
         self._save_fig(fig, "3d_subsampled_landmarks.png")
         
         # === Full Data 2D points ===
@@ -299,25 +301,30 @@ class SynthFaces:
                 self._save_fig(fig, f"face_{face+1}.png")
         
         # === Caméra gauche ===
-        fig = plt.figure(figsize=(10, 10))
+        fig = plt.figure(figsize=(20, 10))
         for face in range(self.nb_faces):
             plt.plot(self.orig2d_l_face[face, :, 0],
                      self.orig2d_l_face[face, :, 1],
-                     'o', markersize=3, label=f'Face {face+1}')
-        plt.legend()
+                     'o', markersize=15, label=f'Face {face+1}')
+        #plt.legend()
         plt.ylim((350, 750))
+        plt.tick_params(axis='both', which='major', labelsize=30)
+        plt.tick_params(axis='both', which='minor', labelsize=20)
+
         self._save_fig(fig, "camera_left.png")
         
         # === Caméra droite ===
-        fig = plt.figure(figsize=(10, 10))
+        fig = plt.figure(figsize=(20, 10))
         for face in range(self.nb_faces):
             plt.plot(self.orig2d_r_face[face, :, 0],
                      self.orig2d_r_face[face, :, 1],
-                     'o', markersize=3, label=f'Face {face+1}')
+                     'o', markersize=15, label=f'Face {face+1}')
         #plt.axis("equal")
-        plt.legend()
+        plt.legend(fontsize=30)
         plt.ylim((350, 750))
         #plt.title("Right Camera")
+        plt.tick_params(axis='both', which='major', labelsize=30)
+        plt.tick_params(axis='both', which='minor', labelsize=20)
         self._save_fig(fig, "camera_right.png")        
 
     def plot_epipolar_lines(self, 
@@ -349,7 +356,7 @@ class SynthFaces:
         # Select a subset of lines to display
         L_subset = L[:n_lines]
     
-        fig = plt.figure(figsize=(12, 12))
+        fig = plt.figure(figsize=(24, 12))
 
         # Plot epipolar lines (thicker lines)
         for li in L_subset:
@@ -360,17 +367,17 @@ class SynthFaces:
         plt.plot(
             self.sub2d_r_face[0, :n_lines, 0], 
             self.sub2d_r_face[0, :n_lines, 1],
-            'ro', markersize=10, label='Subsampled Right View – Face 1'
+            'ro', markersize=15, label='Subsampled Right View – Face 1'
         )
         plt.plot(
             self.sub2d_r_face[2, :n_lines, 0], 
             self.sub2d_r_face[2, :n_lines, 1],
-            'bo', markersize=10, label='Subsampled Right View – Face 3'
+            'bo', markersize=15, label='Subsampled Right View – Face 3'
         )
         
         plt.grid(True)
-        plt.legend(fontsize=30)
-        plt.tick_params(labelsize=14)
+        plt.legend(fontsize=35)
+        plt.tick_params(labelsize=30)
         
         self._save_fig(fig, "epipolar_lines.png")
 

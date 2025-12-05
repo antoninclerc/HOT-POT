@@ -245,17 +245,18 @@ class ThermalMappingDataset:
             plt.xlim(x_min_th, x_max_th)
             plt.ylim(y_min_th, y_max_th)
             plt.axis('equal')
+            plt.axis("off")
             plt.tight_layout()
             if save and fname:
                 self._save_fig(plt.gcf(), fname)
             else:
                 self._save_fig(plt.gcf(), f"landmarks_{label}.png")
 
-        plot_thermal(x_dense, y_dense, 'blue', 'Thermal - full',
+        plot_thermal(x_dense, y_dense, 'red', 'Thermal - full',
                      'thermal_dense.png')
-        plot_thermal(x_sparse, y_sparse, 'cyan', 'Thermal - subsampled',
+        plot_thermal(x_sparse, y_sparse, 'red', 'Thermal - subsampled',
                      'thermal_sparse.png', style="scatter")
-        plot_thermal(x_tfw, y_tfw, 'black', 'Thermal - 5 points',
+        plot_thermal(x_tfw, y_tfw, 'red', 'Thermal - 5 points',
                      'thermal_tfw.png')
 
         def overlay_on_image(x, y, image_filename, fname=None, 
@@ -299,7 +300,7 @@ class ThermalMappingDataset:
                  'o', color='cyan', label='Thermal - subsampled')
         plt.plot(self.tfw_ther[:, 0], self.tfw_ther[:, 1],
                  'o', color='black', label='Thermal - 5 points')
-        plt.legend(fontsize=16)
+        plt.legend(fontsize=45)
         img = mpimg.imread(thermal_image_path)
         plt.imshow(img)
         plt.axis('off')
@@ -631,10 +632,10 @@ class ThermalMappingDataset:
         plt.figure(figsize=(6, 6))
         indices = np.argwhere(G_clean != 0)
     
-        plt.plot(ther_2d_gt[:, 0], -ther_2d_gt[:, 1], 'bo', 
-                 label='Projected GT')
-        plt.plot(y_1[:, 0], -y_1[:, 1], 'ro', 
-                 label=f'{mode.capitalize()} thermal points')
+        plt.plot(ther_2d_gt[:, 0], -ther_2d_gt[:, 1], 'bo')
+                 #label='Projected GT')
+        plt.plot(y_1[:, 0], -y_1[:, 1], 'ro') 
+                 #label=f'{mode.capitalize()} thermal points')
     
         for i, j in indices:
             pt1 = ther_2d_gt_2[i]
@@ -644,8 +645,8 @@ class ThermalMappingDataset:
     
         plt.legend(fontsize=12)
         plt.axis('off')
-        plt.title(f'Projection and matching: {mode}. {n_match}'
-                  'matches are plotted.')
+        #plt.title(f'Projection and matching: {mode}. {n_match}'
+        #          'matches are plotted.')
         self._save_fig(plt.gcf(), f"thermal_projection_{mode}.png")
         
     def plot_thermal_matching_performance(self,  z_min=1550., z_max=1750.,

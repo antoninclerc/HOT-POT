@@ -262,22 +262,22 @@ def plot_cloud_views(points_by_obj, xlim, ylim, zlim, out_base, title_prefix):
     ax = fig.add_subplot(121, projection="3d")
     for k, pts in enumerate(points_by_obj):
         c = colors[k % len(colors)]
-        ax.scatter(pts[:, 0], pts[:, 2], pts[:, 1], c=c, s=5, label=f"Obj {k}")
-    ax.set_title(f"{title_prefix} (3D)", fontsize=14)
+        ax.scatter(pts[:, 0], pts[:, 2], pts[:, 1], c=c, s=30, label=f"Obj {k}")
+    ax.set_title(f"{title_prefix} (3D)", fontsize=18)
     ax.set_xlim(xlim); ax.set_ylim(zlim); ax.set_zlim(ylim)
     ax.set_box_aspect([xlim[1]-xlim[0], zlim[1]-zlim[0], ylim[1]-ylim[0]])
     ax.view_init(elev=20, azim=30)
-    ax.tick_params(labelsize=12)
-    ax.legend(fontsize=12)
+    ax.tick_params(labelsize=18)
+    ax.legend(fontsize=18)
     ax2 = fig.add_subplot(122)
     for k, pts in enumerate(points_by_obj):
         c = colors[k % len(colors)]
-        ax2.scatter(pts[:, 0], pts[:, 1], c=c, s=5, label=f"Obj {k}")
+        ax2.scatter(pts[:, 0], pts[:, 1], c=c, s=30, label=f"Obj {k}")
     ax2.set_aspect("equal")
     ax2.set_xlim(xlim); ax2.set_ylim(ylim)
-    ax2.set_title(f"{title_prefix} (XY)", fontsize=14)
-    ax2.tick_params(labelsize=12)
-    ax2.legend(fontsize=12)
+    ax2.set_title(f"{title_prefix} (XY)", fontsize=18)
+    ax2.tick_params(labelsize=18)
+    ax2.legend(fontsize=18)
     fig.tight_layout()
     fig.savefig(out_base, dpi=300)
     plt.close(fig)
@@ -295,8 +295,8 @@ def plot_example(idx, objs, proj_l, proj_r, out_dir, suffix="", xlim=None, ylim=
     ax = fig.add_subplot(121, projection="3d")
     for k, pts in enumerate(objs):
         c = colors[k % len(colors)]
-        ax.scatter(pts[:, 0], pts[:, 2], pts[:, 1], c=c, s=5)
-    ax.set_title("3D objects")
+        ax.scatter(pts[:, 0], pts[:, 2], pts[:, 1], c=c, s=30)
+    #ax.set_title("3D objects", size=20)
     ax.set_xlim(xlim)
     ax.set_ylim(zlim)  # z plotted on Y axis
     ax.set_zlim(ylim)
@@ -305,11 +305,11 @@ def plot_example(idx, objs, proj_l, proj_r, out_dir, suffix="", xlim=None, ylim=
     ax = fig.add_subplot(122)
     for k, pts in enumerate(objs):
         c = colors[k % len(colors)]
-        ax.scatter(pts[:, 0], pts[:, 1], c=c, s=5, label=f"Obj {k}")
+        ax.scatter(pts[:, 0], pts[:, 1], c=c, s=30, label=f"Obj {k}")
     ax.set_aspect("equal")
     ax.set_xlim(xlim)
     ax.set_ylim(ylim)
-    ax.set_title("XY view")
+    ax.set_title("XY view", size=20)
     fig.tight_layout()
     fig.savefig(out_dir / f"example_{idx}_3d.png", dpi=300)
     plt.close(fig)
@@ -324,15 +324,15 @@ def plot_example(idx, objs, proj_l, proj_r, out_dir, suffix="", xlim=None, ylim=
         fig = plt.figure(figsize=(6, 6))
         for k, pts in enumerate(proj):
             c = colors[k % len(colors)]
-            plt.scatter(pts[:, 0], pts[:, 1], c=c, s=8, label=f"Obj {k}")
-        plt.title("Left Camera" if side == "left" else "Right Camera")
+            plt.scatter(pts[:, 0], pts[:, 1], c=c, s=30, label=f"Obj {k}")
+        # plt.title("Left Camera" if side == "left" else "Right Camera")
         plt.gca().invert_yaxis()
         plt.axis("equal")
         plt.xlim(pxlim)
         plt.ylim(pylim)
         if side == "right":
-            plt.legend(fontsize=12)
-        plt.tick_params(labelsize=12)
+            plt.legend(fontsize=18)
+        plt.tick_params(labelsize=18)
         plt.tight_layout()
         fig.savefig(out_dir / f"example_{idx}_{side}.png", dpi=300)
         plt.close(fig)
@@ -363,28 +363,32 @@ def main():
     xlim_gt = ylim_gt = zlim_gt = None
 
     for cfg in cfgs:
-        set_seed(cfg.seed)
-
-        suffix = f"_{cfg.method.lower()}"
-
-        # Fixed 3D objects
-        objs = generate_objects(cfg)
-        if gt_objs is None:
-            gt_objs = objs
-            xlim_gt, ylim_gt, zlim_gt = pad_limits(gt_objs)
-            # Save ground truth plots once
-            plot_cloud_views(gt_objs, xlim_gt, ylim_gt, zlim_gt, base_dir / "ground_truth.png", "Ground Truth")
-
-        K = np.eye(3)
+        # Accumulate statistics across repetitions; keep outside the rep loop
         obj_errors = []
         point_errors = []
         ot_point_errors = []
         naive_point_errors = []
         w2_hot_list = []
         w2_ot_list = []
-        flat_gt = np.vstack(objs)
+        w2_naive_list = []
 
         for rep in range(cfg.n_repeats):
+            set_seed(cfg.seed + rep)
+
+            suffix = f"_{cfg.method.lower()}"
+
+            # Fixed 3D objects
+            objs = generate_objects(cfg)
+            if gt_objs is None:
+                gt_objs = objs
+                xlim_gt, ylim_gt, zlim_gt = pad_limits(gt_objs)
+                # Save ground truth plots once
+                plot_cloud_views(gt_objs, xlim_gt, ylim_gt, zlim_gt, base_dir / "ground_truth.png", "Ground Truth")
+
+            K = np.eye(3)
+            flat_gt = np.vstack(objs)
+
+        
             R_left = random_rotation(cfg.angle_deg)
             R_right = random_rotation(cfg.angle_deg)
             t_left = np.zeros(3)
@@ -412,10 +416,14 @@ def main():
                 err_pts = None
             obj_errors.append(err_obj)
             point_errors.append(err_pts)
+            pts3d_hot, lbls_hot = triangulate_matches(
+                point_match, proj_l, proj_r, K, R_left, t_left, R_right, t_right
+            )
 
             # flat partial OT on all points if counts equal
             flat_err = None
             naive_err = None
+            w2_naive = None
             total_l = sum(len(p) for p in proj_l)
             total_r = sum(len(p) for p in proj_r)
             if total_l == total_r:
@@ -440,8 +448,14 @@ def main():
                 flat_err = mismatch_rate(Pi_flat, np.eye(total_l))
                 Pi_naive = naive_match(C)
                 naive_err = mismatch_rate(Pi_naive, np.eye(total_l))
+                pts3d_naive, _ = triangulate_matches(Pi_naive, proj_l, proj_r, K, R_left, t_left, R_right, t_right)
+                if pts3d_naive.shape == flat_gt.shape:
+                    Cw = cdist(pts3d_naive, flat_gt) ** 2
+                    a = b = np.ones(len(flat_gt)) / len(flat_gt)
+                    w2_naive = float(np.sqrt(ot.emd2(a, b, Cw)))
             ot_point_errors.append(flat_err)
             naive_point_errors.append(naive_err)
+            w2_naive_list.append(w2_naive)
 
             if rep < 3:
                 # Save point-level maps as images
@@ -459,9 +473,6 @@ def main():
                 rec_dir = base_dir / "reconstruction"
                 rec_dir.mkdir(exist_ok=True, parents=True)
 
-                pts3d_hot, lbls_hot = triangulate_matches(
-                    point_match, proj_l, proj_r, K, R_left, t_left, R_right, t_right
-                )
                 hot_groups = [pts3d_hot[lbls_hot == k] for k in np.unique(lbls_hot)] if pts3d_hot.size else []
                 plot_cloud_views(
                     hot_groups,
@@ -502,7 +513,6 @@ def main():
             else:
                 w2_ot = None
             w2_ot_list.append(w2_ot)
-
         def mean_std(vals):
             vals = [v for v in vals if v is not None]
             if not vals:
@@ -516,6 +526,7 @@ def main():
         naive_mean, naive_std = mean_std(naive_point_errors)
         w2_hot_mean, w2_hot_std = mean_std(w2_hot_list)
         w2_ot_mean, w2_ot_std = mean_std(w2_ot_list)
+        w2_naive_mean, w2_naive_std = mean_std(w2_naive_list)
 
         summary_rows.append({
             "method": cfg.method,
@@ -531,6 +542,8 @@ def main():
             "w2_hot_std": w2_hot_std,
             "w2_ot_mean": w2_ot_mean,
             "w2_ot_std": w2_ot_std,
+            "w2_naive_mean": w2_naive_mean,
+            "w2_naive_std": w2_naive_std,
         })
 
     # Write combined summary once
@@ -544,6 +557,7 @@ def main():
             "point_mismatch_naive_mean", "point_mismatch_naive_std",
             "w2_hot_mean", "w2_hot_std",
             "w2_ot_mean", "w2_ot_std",
+            "w2_naive_mean", "w2_naive_std",
         ]
         f.write(",".join(header) + "\n")
         for row in summary_rows:
