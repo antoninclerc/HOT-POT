@@ -52,21 +52,12 @@ If you use this code, please cite the associated paper(s):
 
 ## Authors
 
-- Michael Quellmalz¹*†
-- Antonin Clerc¹²†
-- Moritz Piening¹†
-- Philipp Flotho³⁴
-- Gregor Kornhardt¹
-- Gabriele Steidl¹
-
-† Equal contribution  
-$^*$ Corresponding author
-
-1. Institute of Mathematics, Technische Universität Berlin, Germany  
-2. Institut de Mathématiques de Bordeaux, Université de Bordeaux, France  
-3. Center for Bioinformatics, Saarland University, Germany  
-4. Optical Neuroimaging Unit, Okinawa Institute of Science and Technology, Japan
-
+- Michael Quellmalz
+- Antonin Clerc
+- Moritz Piening
+- Philipp Flotho
+- Gregor Kornhardt
+- Gabriele Steidl
 
 ### Contact
 
