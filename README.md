@@ -60,7 +60,7 @@ If you use this code, please cite the associated paper(s):
 - Gabriele Steidl¹
 
 † Equal contribution  
-* Corresponding author
+$^*$ Corresponding author
 
 1. Institute of Mathematics, Technische Universität Berlin, Germany  
 2. Institut de Mathématiques de Bordeaux, Université de Bordeaux, France  
