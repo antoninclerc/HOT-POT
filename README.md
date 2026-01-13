@@ -62,7 +62,7 @@ If you use this code, please cite the associated paper(s):
 
 For questions, please contact:
 
-- antonin.clerc4@etu.univ-lorraine.fr
+- antonin.clerc4@math.u-bordeaux.fr
 - quellmalz@math.tu-berlin.de
 
 
