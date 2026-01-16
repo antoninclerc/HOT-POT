@@ -4,9 +4,6 @@ realworld_thermal.py
 This module defines the ThermalMappingDataset class, which provides tools
 for loading, processing, and projecting real world dataset used in 
 optimal transport experiments.
-
-Author: Antonin Clerc
-Date: 2025-07-11
 """
 
 import os

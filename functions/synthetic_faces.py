@@ -4,9 +4,6 @@ synthetic_faces.py
 This module defines the SynthFaces class, which provides tools for loading,
 processing, and projecting synthetic face datasets used in optimal transport
 experiments.
-
-Author: Antonin Clerc
-Date: 2025-07-11
 """
 
 import numpy as np

@@ -11,9 +11,6 @@ Each solver is encapsulated in its own class:
 - UOT: handles unbalanced UOT problems.
 - Noisy: evaluates and integrates robustness to noise in OT plans.
 - HOT: handles unbalanced HOT problems.
-
-Author: Antonin Clerc
-Date: 2025-07-11
 """
 
 import numpy as np
@@ -505,7 +502,7 @@ class Noisy:
             for i, alpha in enumerate(alpha_values):
                 writer.writerow([
                     alpha,
-                    error_reject_kl[i], std_reject_kl[i],
+                    #error_reject_kl[i], std_reject_kl[i],
                     error_mean_face_kl[i], std_mean_face_kl[i],
                     error_worst_face_kl[i], std_worst_face_kl[i],
                 ])

@@ -6,9 +6,6 @@ This modul provides the following class:
     - EpipolarDistance for computing the Epipolar Lines and Cost
     - LineDistance for computing the (Corrected) Distance between Lines
     - Visible_Points for computing the visible points on each camera
-
-Author: Antonin Clerc
-Date: 2025-07-11
 """
 
 import numpy as np

@@ -1,22 +1,22 @@
 # Featureless Stereo Matching
 
-This repository contains the code used for the paper **[title to be inserted]**, and enables full reproducibility of the figures presented.
+This repository contains the code used for the paper **HOT-POT: Optimal Transport for Sparse Stereo Matching**, and enables full reproducibility of the figures presented.
 
 ## Scripts Overview
 
-- **`run_synthfaces_uot.py` and `run_synthfaces_hot.py`**
-  Generate the figures related to synthetic face datasets for UOT and HOT, respectively.
+- **`run_synthfaces_uot.py`, `run_synthfaces_hot.py` and `run_synthfaces_hot.py`**
+  Generate the figures related to synthetic face datasets for UOT, HOT and POT respectively.
   **Note:** Computation time is high due to systematic grid search for parameter selection. To reduce runtime, use the parameter values reported in the paper.
 
-- **`run_realworlddata.py`**
-  Generates the figures corresponding to landmark matching between RGB and thermal cameras (see Section *[to be specified]* of the paper).
+- **`run_realworlddata.py` and `run_realworlddata_unreg.py`**
+  Generates the figures corresponding to landmark matching between RGB and thermal cameras (see Section *5.3* of the paper).
 
-- **`run_shapes.py`**
-  Produces the figures related to HOT on synthetic geometric shapes (currently circles and lines are implemented) (see Section *[to be specified]*).
+- **`run_shapes.py` and `run_shapes_same_object.py`**
+  Produces the figures related to HOT on synthetic geometric shapes (currently circles and lines are implemented) (see Section *5.2*).
   **Note:** Grid search is also used here; to speed up computation, use the fixed parameters from the paper.
 
 - **`run_supplementary_material.py`**
-  Generates the figures shown in the supplementary material.
+  Generates supplementary material.
   **Note:** Grid search is performed by default; using the fixed parameters from the paper will significantly reduce computation time.
 
 - **`plot_noise.py`**
@@ -54,8 +54,9 @@ If you use this code, please cite the associated paper(s):
 
 - Antonin Clerc
 - Michael Quellmalz
-- Philipp Flotho
 - Moritz Piening
+- Philipp Flotho
+- Gregor Kornhardt
 - Gabriele Steidl
 
 ### Contact

@@ -3,9 +3,6 @@ optimal_transport_shapes.py
 
 This module provides a class for handling optimal transport computations 
 between geometric shapes in a stereo setup.
-
-Author: Antonin Clerc
-Date: 2025-07-11
 """
 
 import numpy as np
