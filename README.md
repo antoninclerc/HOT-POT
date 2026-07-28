@@ -1,70 +1,76 @@
-# Featureless Stereo Matching
+# HOT-POT: Optimal Transport for Sparse Stereo Matching
 
-This repository contains the code used for the paper **HOT-POT: Optimal Transport for Sparse Stereo Matching**, and enables full reproducibility of the figures presented.
+This repository contains the official code for the paper **HOT-POT: Optimal Transport for Sparse Stereo Matching**, providing full reproducibility for all figures and experiments presented in the paper.
 
-## Scripts Overview
-
-- **`run_synthfaces_uot.py`, `run_synthfaces_hot.py` and `run_synthfaces_hot.py`**
-  Generate the figures related to synthetic face datasets for UOT, HOT and POT respectively.
-  **Note:** Computation time is high due to systematic grid search for parameter selection. To reduce runtime, use the parameter values reported in the paper.
-
-- **`run_realworlddata.py` and `run_realworlddata_unreg.py`**
-  Generates the figures corresponding to landmark matching between RGB and thermal cameras (see Section *5.3* of the paper).
-
-- **`run_shapes.py` and `run_shapes_same_object.py`**
-  Produces the figures related to HOT on synthetic geometric shapes (currently circles and lines are implemented) (see Section *5.2*).
-  **Note:** Grid search is also used here; to speed up computation, use the fixed parameters from the paper.
-
-- **`run_supplementary_material.py`**
-  Generates supplementary material.
-  **Note:** Grid search is performed by default; using the fixed parameters from the paper will significantly reduce computation time.
-
-- **`plot_noise.py`**
-  Generates the figures that evaluate the stability of HOT and UOT under different noise levels.
-  Noise data is precomputed and stored in `data/data_noise` to reduce runtime.
+---
 
 ## Installation
 
-Install the required dependencies with:
+Install the required dependencies using `pip`:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Project Structure
+---
 
-```bash
-├── data/                         # Input and generated datasets
-├── functions/                    # Custom functions and dataset classes
-├── run_synthfaces_uot.py         # Main script for UOT on synthetic faces
-├── run_synthfaces_hot.py         # Main script for HOT on synthetic faces
-├── run_realworlddata.py          # Script for real-world thermal/RGB landmark matching
-├── run_shapes.py                 # Script for HOT with geometric shapes
-├── run_supplementary_material.py # Script for supplementary figures
-├── plot_noise.py                 # Noise stability plotting
-└── README.md                     # Project documentation
+## Scripts Overview
+
+### Table Generation
+* **`build_face_match_table.py`**: Parses experiment logs on face datasets and generates a LaTeX table comparing Naive, OT, and HOT matching across distance metrics and landmark densities. Output saved to `experiment_outputs/synthfaces_hot_partial/face_match_table.tex`.
+* **`build_synth_table.py`**: Aggregates synthetic experiment metrics across noise levels to produce formatted LaTeX tables for point/object mismatch rates and Wasserstein distances.
+
+### Noise Analysis & Plotting
+* **`plot_noise.py`**: Evaluates the robustness of UOT and HOT across increasing noise levels using various cost functions (`CorrectedLine`, `Epipolar`, `Line`).
+  * *`plot_noise_csvs.py`*: Performs a similar noise response analysis specifically for CSV outputs stored in `data/data_noise/`.
+
+### Real-World Data Experiments
+* **`run_realworlddata.py`**: Evaluates OT-based landmark matching on real-world RGB/thermal mapping data using a *regularized* corrected line distance, generating 3D reconstructions and projection plots in `experiment_outputs/realworlddata/`.
+  * *`run_realworlddata_unreg.py`*: Differs by using an *unregularized* cost matrix (`cost_matrix_lines_corrected`) and partial Wasserstein OT to test alignment without regularization.
+
+### Synthetic Shape Experiments
+* **`run_shapes.py`**: Tests HOT matching on basic synthetic geometric shapes (spheres and lines) under varying landmark densities and regularization parameters.
+  * *`run_shapes_same_object.py`*: Differs by evaluating multi-view projections of identical 3D shapes with noise, comparing HOT directly against flat OT and Naive baselines.
+
+### Synthetic Face Experiments
+* **`run_synthfaces_partial.py`**: Evaluates partial Optimal Transport (flat OT) on synthetic face landmarks across different densities and cost functions.
+  * *`run_synthfaces_hot_partial.py`*: Differs by applying *Hierarchical* Partial Optimal Transport (HOT) at both the object level and point level.
+* **`run_supplementary_material_partial.py`**: Generates supplementary noise stability plots, transport plans, and mismatch statistics for partial OT/HOT on synthetic faces.
+
+---
+
+## Project Structure
+```text
+├── data/                               # Input datasets and noise configurations
+├── functions/                          # Custom modules, helper utilities, and dataset classes
+├── shape_matching_configs/             # Configurations for the shape experiments
+├── build_*.py
+├── plot_*.py                          
+├── run_*.py                            
+├── requirements.txt
+└── README.md
 ```
+---
 
 ## Citation
 
-If you use this code, please cite the associated paper(s):
-**[Citation to be inserted here]**
+If you find this work useful or use this codebase in your research, please cite:
 
-### Authors
+```bibtex
+@article{hotpot2026,
+  title={HOT-POT: Optimal Transport for Sparse Stereo Matching},
+  author={Clerc, Antonin and Quellmalz, Michael and Piening, Paul},
+  journal={To be inserted},
+  year={2026}
+}
+```
 
-- Antonin Clerc
-- Michael Quellmalz
-- Moritz Piening
-- Philipp Flotho
-- Gregor Kornhardt
-- Gabriele Steidl
+---
 
-### Contact
+## Contact
 
-For questions, please contact:
+For questions or issues regarding the code, feel free to reach out:
 
-- antonin.clerc4@etu.univ-lorraine.fr
-- quellmalz@math.tu-berlin.de
-
-
-
+* **Antonin Clerc**: `antonin.clerc@math.u-bordeaux.fr`
+* **Michael Quellmalz**: `quellmalz@math.tu-berlin.de`
+* **Moritz Piening**: `piening@math.tu-berlin.de`

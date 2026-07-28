@@ -1,5 +1,8 @@
 """
-Results for the section ...
+Results for geometric shapes experiment.
+
+This script runs the experiment on synthetic geometric shapes (spheres and lines),
+computes the matching metrics, and generates plots for analysis.
 """
 
 import contextlib

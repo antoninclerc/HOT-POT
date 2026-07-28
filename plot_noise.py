@@ -1,5 +1,5 @@
 """
-Plot the UOT and HOT whrn Noise is added on data 
+Plot the UOT and HOT when Noise is added on data 
 for differents cost and landmarks
 """
 

@@ -1,5 +1,9 @@
 """
-Results for Section...
+Results for realworld data (thermal mapping) experiment.
+
+This script runs the experiment on the realworld thermal mapping dataset, 
+computes the matching rates, and generates plots for analysis.
+The results are saved in the specified output directory.
 """
 import contextlib
 import os
