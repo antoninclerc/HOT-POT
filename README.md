@@ -41,14 +41,18 @@ pip install -r requirements.txt
 
 ## Project Structure
 ```text
-├── data/                               # Input datasets and noise configurations
-├── functions/                          # Custom modules, helper utilities, and dataset classes
-├── shape_matching_configs/             # Configurations for the shape experiments
-├── build_*.py
-├── plot_*.py                          
-├── run_*.py                            
-├── requirements.txt
-└── README.md
+├── data/                           # Datasets and noise configurations
+│   ├── data_noise/                 # Data for noise stability experiments
+│   ├── face_exemple/               # Synthetic face data
+│   └── thermal_mapping_007/        # Thermal face dataset
+├── experiment_outputs/             # Experiment results (generated images and logs)
+├── functions/                      # Custom modules, helper utilities, and dataset classes
+├── shape_matching_configs/         # Experiment configuration files
+├── build_*.py                      # Scripts to summarize experiment results
+├── plot_*.py                       # Scripts to generate figures from experiments
+├── run_*.py                        # Scripts to execute experiments
+├── requirements.txt                # Python dependencies
+└── README.md                       # Project documentation
 ```
 ---
 
