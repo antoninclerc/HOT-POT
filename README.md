@@ -60,6 +60,7 @@ pip install -r requirements.txt
 
 If you find this work useful or use this codebase in your research, please cite:
 
+<<<<<<< HEAD
 ```bibtex
 @article{hotpot2026,
   title={HOT-POT: Optimal Transport for Sparse Stereo Matching},
@@ -70,6 +71,23 @@ If you find this work useful or use this codebase in your research, please cite:
 ```
 
 ---
+=======
+## Authors
+
+- Michael Quellmalz
+- Antonin Clerc
+- Moritz Piening
+- Philipp Flotho
+- Gregor Kornhardt
+- Gabriele Steidl
+
+### Contact
+
+For questions, please contact:
+
+- antonin.clerc@math.u-bordeaux.fr
+- quellmalz@math.tu-berlin.de
+>>>>>>> 071df74fbde037a47698d4e423da4d6b2a3f29bf
 
 ## Contact
 
