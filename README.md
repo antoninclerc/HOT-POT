@@ -61,11 +61,19 @@ pip install -r requirements.txt
 If you find this work useful or use this codebase in your research, please cite:
 
 ```bibtex
-@article{hotpot2026,
-  title={HOT-POT: Optimal Transport for Sparse Stereo Matching},
-  author={Clerc, Antonin and Quellmalz, Michael and Piening, Paul},
-  journal={To be inserted},
-  year={2026}
+@article{Clerc_2026,
+  abbr          = {JMIV},
+  title         = {HOT-POT: Optimal Transport for Sparse Stereo Matching},
+  author        = {Clerc, Antonin and Quellmalz, Michael and Piening, Moritz and Flotho, Philipp and Kornhardt, Gregor and Steidl, Gabriele},
+  journal       = {Journal of Mathematical Imaging and Vision},
+  volume        = {68},
+  number        = {4},
+  issn          = {1573-7683},
+  publisher     = {Springer Science and Business Media LLC},
+  year          = {2026},
+  month         = Aug,
+  doi           = {10.1007/s10851-026-01336-3},
+  url           = {http://dx.doi.org/10.1007/s10851-026-01336-3},
 }
 ```
 
